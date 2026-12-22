@@ -1,0 +1,20 @@
+# Local portable tools (Godot engine binary)
+.tools/
+
+# Godot 4 auto-generated cache & temporary files
+.godot/
+*.tmp
+*.log
+
+# OS / IDE clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Raw unverified debug captures (keep curated stage screenshots)
+screenshots/tmp/

@@ -1,0 +1,28 @@
+{
+	"api_version": "1.4.357",
+	"benchmarks": [],
+	"gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+	"shots": [
+		{
+			"draw_calls": 9,
+			"file": "c:/Users/stana/Projects/gta_preview/screenshots/stage1/bootstrap_high_sdfgi.png",
+			"fps": 1.0,
+			"fps_1pct_low": 193.3,
+			"fps_avg": 209.4,
+			"fps_min": 193.3,
+			"frame_ms": 36.41,
+			"frame_ms_avg": 4.78,
+			"gi_mode": "SDFGI",
+			"gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+			"preset": "Wysokie",
+			"primitives": 58,
+			"resolution": "1965x1080",
+			"saved_ok": true,
+			"shot": "bootstrap",
+			"vram_buffers_mb": 61.2,
+			"vram_textures_mb": 567.7,
+			"vram_total_mb": 648.9
+		}
+	],
+	"vendor": "NVIDIA"
+}
