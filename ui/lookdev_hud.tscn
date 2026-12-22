@@ -1,0 +1,371 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://ui/lookdev_hud.gd" id="1_hud"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_Card"]
+bg_color = Color(0.032, 0.048, 0.086, 0.8)
+border_width_left = 1
+border_width_top = 2
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.48, 0.4, 0.48)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0.008, 0.012, 0.026, 0.5)
+shadow_size = 10
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_Bar"]
+bg_color = Color(0.032, 0.048, 0.086, 0.8)
+border_width_left = 1
+border_width_top = 2
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.26, 0.88, 0.95, 0.42)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+shadow_color = Color(0.008, 0.012, 0.026, 0.5)
+shadow_size = 10
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_Hint"]
+bg_color = Color(0.028, 0.042, 0.076, 0.76)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.56, 0.72, 0.86, 0.26)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0.008, 0.012, 0.026, 0.45)
+shadow_size = 8
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_Dot"]
+bg_color = Color(1, 0.48, 0.4, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[node name="LookdevHUD" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_hud")
+
+[node name="HUDRoot" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopLeftCard" type="PanelContainer" parent="HUDRoot"]
+custom_minimum_size = Vector2(408, 0)
+layout_mode = 1
+offset_left = 20.0
+offset_top = 18.0
+offset_right = 428.0
+offset_bottom = 18.0
+grow_vertical = 1
+mouse_filter = 0
+theme_override_styles/panel = SubResource("StyleBox_Card")
+
+[node name="CardMargin" type="MarginContainer" parent="HUDRoot/TopLeftCard"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="CardVBox" type="VBoxContainer" parent="HUDRoot/TopLeftCard/CardMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 7
+
+[node name="HeaderRow" type="HBoxContainer" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="AccentDot" type="Panel" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox/HeaderRow"]
+custom_minimum_size = Vector2(9, 9)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_Dot")
+
+[node name="TitleLabel" type="Label" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox/HeaderRow"]
+layout_mode = 2
+mouse_filter = 2
+text = "SOLMARA"
+
+[node name="SubtitleLabel" type="Label" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox/HeaderRow"]
+layout_mode = 2
+mouse_filter = 2
+text = "•  Avenida del Sol"
+
+[node name="HeaderSpacer" type="Control" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="CameraBadge" type="PanelContainer" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox/HeaderRow"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="CamMargin" type="MarginContainer" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox/HeaderRow/CameraBadge"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 2
+theme_override_constants/margin_right = 2
+
+[node name="CameraLabel" type="Label" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox/HeaderRow/CameraBadge/CamMargin"]
+layout_mode = 2
+mouse_filter = 2
+text = "Bulwar"
+
+[node name="TopDivider" type="ColorRect" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(1, 0.52, 0.44, 0.34)
+
+[node name="PerfRow" type="HBoxContainer" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="FpsLabel" type="Label" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox/PerfRow"]
+layout_mode = 2
+mouse_filter = 2
+text = "60 FPS"
+
+[node name="FrameMsLabel" type="Label" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox/PerfRow"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+text = "16.6 ms"
+
+[node name="PerfSpacer" type="Control" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox/PerfRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="GiBadge" type="PanelContainer" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox/PerfRow"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="GiMargin" type="MarginContainer" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox/PerfRow/GiBadge"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 2
+theme_override_constants/margin_right = 2
+
+[node name="GiLabel" type="Label" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox/PerfRow/GiBadge/GiMargin"]
+layout_mode = 2
+mouse_filter = 2
+text = "GI: SDFGI"
+
+[node name="HwGpuLabel" type="Label" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox"]
+layout_mode = 2
+mouse_filter = 2
+text = "GPU  •  1920x1080"
+text_overrun_behavior = 3
+
+[node name="VramLabel" type="Label" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox"]
+layout_mode = 2
+mouse_filter = 2
+text = "VRAM: 0.0 MB  •  Tekstury: 0.0 MB"
+
+[node name="RenderStatsLabel" type="Label" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox"]
+layout_mode = 2
+mouse_filter = 2
+text = "Draw Calls: 0  •  Trójkąty: 0"
+
+[node name="BottomDivider" type="ColorRect" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.3, 0.84, 0.92, 0.24)
+
+[node name="EnvRow" type="HBoxContainer" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="TimeLabel" type="Label" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox/EnvRow"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+text = "18:39 — Zachód słońca"
+
+[node name="EnvSpacer" type="Control" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox/EnvRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="WeatherBadge" type="PanelContainer" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox/EnvRow"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="WeatherMargin" type="MarginContainer" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox/EnvRow/WeatherBadge"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 2
+theme_override_constants/margin_right = 2
+
+[node name="WeatherLabel" type="Label" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox/EnvRow/WeatherBadge/WeatherMargin"]
+layout_mode = 2
+mouse_filter = 2
+text = "Bezchmurnie"
+
+[node name="TopRightDock" type="VBoxContainer" parent="HUDRoot"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -20.0
+offset_top = 18.0
+offset_right = -20.0
+offset_bottom = 18.0
+grow_horizontal = 0
+grow_vertical = 1
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="PresetBarPanel" type="PanelContainer" parent="HUDRoot/TopRightDock"]
+layout_mode = 2
+size_flags_horizontal = 8
+mouse_filter = 0
+theme_override_styles/panel = SubResource("StyleBox_Bar")
+
+[node name="PresetMargin" type="MarginContainer" parent="HUDRoot/TopRightDock/PresetBarPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 7
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 7
+
+[node name="PresetHBox" type="HBoxContainer" parent="HUDRoot/TopRightDock/PresetBarPanel/PresetMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="PresetTagLabel" type="Label" parent="HUDRoot/TopRightDock/PresetBarPanel/PresetMargin/PresetHBox"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+text = "GRAFIKA"
+
+[node name="BtnPresetLow" type="Button" parent="HUDRoot/TopRightDock/PresetBarPanel/PresetMargin/PresetHBox"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 0
+text = "1: Niskie"
+
+[node name="BtnPresetHigh" type="Button" parent="HUDRoot/TopRightDock/PresetBarPanel/PresetMargin/PresetHBox"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 0
+text = "2: Wysokie"
+
+[node name="BtnPresetUltra" type="Button" parent="HUDRoot/TopRightDock/PresetBarPanel/PresetMargin/PresetHBox"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 0
+text = "3: Ultra"
+
+[node name="SceneBarPanel" type="PanelContainer" parent="HUDRoot/TopRightDock"]
+layout_mode = 2
+size_flags_horizontal = 8
+mouse_filter = 0
+theme_override_styles/panel = SubResource("StyleBox_Hint")
+
+[node name="SceneMargin" type="MarginContainer" parent="HUDRoot/TopRightDock/SceneBarPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 7
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 7
+
+[node name="SceneHBox" type="HBoxContainer" parent="HUDRoot/TopRightDock/SceneBarPanel/SceneMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="BtnSunset" type="Button" parent="HUDRoot/TopRightDock/SceneBarPanel/SceneMargin/SceneHBox"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 0
+text = "F1 Zachód"
+
+[node name="BtnNight" type="Button" parent="HUDRoot/TopRightDock/SceneBarPanel/SceneMargin/SceneHBox"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 0
+text = "F2 Noc"
+
+[node name="BtnRain" type="Button" parent="HUDRoot/TopRightDock/SceneBarPanel/SceneMargin/SceneHBox"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 0
+text = "F3 Deszcz"
+
+[node name="BtnCycle" type="Button" parent="HUDRoot/TopRightDock/SceneBarPanel/SceneMargin/SceneHBox"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 0
+text = "F4 Cykl"
+
+[node name="BtnVoxelGI" type="Button" parent="HUDRoot/TopRightDock/SceneBarPanel/SceneMargin/SceneHBox"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 0
+text = "F5 GI"
+
+[node name="BtnCamera" type="Button" parent="HUDRoot/TopRightDock/SceneBarPanel/SceneMargin/SceneHBox"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 0
+text = "Tab Kamera"
+
+[node name="BottomHintPanel" type="PanelContainer" parent="HUDRoot"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -18.0
+offset_right = 20.0
+offset_bottom = -18.0
+grow_horizontal = 1
+grow_vertical = 0
+mouse_filter = 0
+theme_override_styles/panel = SubResource("StyleBox_Hint")
+
+[node name="HintMargin" type="MarginContainer" parent="HUDRoot/BottomHintPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 7
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 7
+
+[node name="HintLabel" type="Label" parent="HUDRoot/BottomHintPanel/HintMargin"]
+layout_mode = 2
+mouse_filter = 2
+text = "PPM/Klik: Kamera • WASD+EQ+Shift: Lot • 1/2/3: Grafika • F1/F2/F3/F4: Czas/Deszcz • F5: GI • Tab: Widok • H: Ukryj HUD • F12: Zrzut"

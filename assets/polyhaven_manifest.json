@@ -1,0 +1,361 @@
+{
+  "textures": [
+    {
+      "id": "asphalt_02",
+      "name": "Asphalt 02",
+      "authors": "Rob Tuytel",
+      "url": "https://polyhaven.com/a/asphalt_02",
+      "license": "CC0 1.0",
+      "usage": "Nawierzchnia asfaltowa Avenida del Sol (mokra droga)",
+      "local_dir": "assets/textures/asphalt_02",
+      "files": {
+        "diff": "assets/textures/asphalt_02/diff.jpg",
+        "nor_gl": "assets/textures/asphalt_02/nor_gl.png",
+        "rough": "assets/textures/asphalt_02/rough.jpg",
+        "ao": "assets/textures/asphalt_02/ao.jpg"
+      }
+    },
+    {
+      "id": "concrete_pavers_02",
+      "name": "Concrete Pavers 02",
+      "authors": "Amal Kumar",
+      "url": "https://polyhaven.com/a/concrete_pavers_02",
+      "license": "CC0 1.0",
+      "usage": "Chodniki i nadmorska promenada Paseo Coral",
+      "local_dir": "assets/textures/concrete_pavers_02",
+      "files": {
+        "diff": "assets/textures/concrete_pavers_02/diff.jpg",
+        "nor_gl": "assets/textures/concrete_pavers_02/nor_gl.png",
+        "rough": "assets/textures/concrete_pavers_02/rough.jpg",
+        "ao": "assets/textures/concrete_pavers_02/ao.jpg"
+      }
+    },
+    {
+      "id": "beige_wall_001",
+      "name": "Beige Wall 001",
+      "authors": "Dimitrios Savva, Rico Cilliers",
+      "url": "https://polyhaven.com/a/beige_wall_001",
+      "license": "CC0 1.0",
+      "usage": "Kremowy tynk Art Deco (Hotel Solmara, budynki)",
+      "local_dir": "assets/textures/beige_wall_001",
+      "files": {
+        "diff": "assets/textures/beige_wall_001/diff.jpg",
+        "nor_gl": "assets/textures/beige_wall_001/nor_gl.png",
+        "rough": "assets/textures/beige_wall_001/rough.jpg",
+        "ao": "assets/textures/beige_wall_001/ao.jpg"
+      }
+    },
+    {
+      "id": "clay_plaster",
+      "name": "Clay Plaster",
+      "authors": "Amal Kumar",
+      "url": "https://polyhaven.com/a/clay_plaster",
+      "license": "CC0 1.0",
+      "usage": "Pastelowy koralowo-terakotowy tynk (Casa Coral, Cafe Palma)",
+      "local_dir": "assets/textures/clay_plaster",
+      "files": {
+        "diff": "assets/textures/clay_plaster/diff.jpg",
+        "nor_gl": "assets/textures/clay_plaster/nor_gl.png",
+        "rough": "assets/textures/clay_plaster/rough.jpg",
+        "ao": "assets/textures/clay_plaster/ao.jpg"
+      }
+    },
+    {
+      "id": "blue_plaster_wall",
+      "name": "Blue Plaster Wall",
+      "authors": "Dimitrios Savva",
+      "url": "https://polyhaven.com/a/blue_plaster_wall",
+      "license": "CC0 1.0",
+      "usage": "Morski turkusowy tynk Art Deco (Club Brisa, detale)",
+      "local_dir": "assets/textures/blue_plaster_wall",
+      "files": {
+        "diff": "assets/textures/blue_plaster_wall/diff.jpg",
+        "nor_gl": "assets/textures/blue_plaster_wall/nor_gl.png",
+        "rough": "assets/textures/blue_plaster_wall/rough.jpg",
+        "ao": "assets/textures/blue_plaster_wall/ao.jpg"
+      }
+    },
+    {
+      "id": "coral_fort_wall_01",
+      "name": "Coral Fort Wall 01",
+      "authors": "Dimitrios Savva, Rico Cilliers",
+      "url": "https://polyhaven.com/a/coral_fort_wall_01",
+      "license": "CC0 1.0",
+      "usage": "Nadmorski wapień — falochron, balustrady, cokoły",
+      "local_dir": "assets/textures/coral_fort_wall_01",
+      "files": {
+        "diff": "assets/textures/coral_fort_wall_01/diff.jpg",
+        "nor_gl": "assets/textures/coral_fort_wall_01/nor_gl.png",
+        "rough": "assets/textures/coral_fort_wall_01/rough.jpg",
+        "ao": "assets/textures/coral_fort_wall_01/ao.jpg"
+      }
+    },
+    {
+      "id": "coast_sand_01",
+      "name": "Coast Sand 01",
+      "authors": "Rob Tuytel",
+      "url": "https://polyhaven.com/a/coast_sand_01",
+      "license": "CC0 1.0",
+      "usage": "Piaszczysta plaża i mokry pas przyboju",
+      "local_dir": "assets/textures/coast_sand_01",
+      "files": {
+        "diff": "assets/textures/coast_sand_01/diff.jpg",
+        "nor_gl": "assets/textures/coast_sand_01/nor_gl.png",
+        "rough": "assets/textures/coast_sand_01/rough.jpg",
+        "ao": "assets/textures/coast_sand_01/ao.jpg"
+      }
+    },
+    {
+      "id": "bark_brown_02",
+      "name": "Bark Brown 02",
+      "authors": "Rob Tuytel",
+      "url": "https://polyhaven.com/a/bark_brown_02",
+      "license": "CC0 1.0",
+      "usage": "Kora pni palm tropikalnych",
+      "local_dir": "assets/textures/bark_brown_02",
+      "files": {
+        "diff": "assets/textures/bark_brown_02/diff.jpg",
+        "nor_gl": "assets/textures/bark_brown_02/nor_gl.png",
+        "rough": "assets/textures/bark_brown_02/rough.jpg",
+        "ao": "assets/textures/bark_brown_02/ao.jpg"
+      }
+    }
+  ],
+  "models": [
+    {
+      "requested_id": "street_lamp_01",
+      "id": "street_lamp_01",
+      "name": "Street Lamp 01",
+      "authors": "Josh Dean",
+      "url": "https://polyhaven.com/a/street_lamp_01",
+      "license": "CC0 1.0",
+      "resolution": "2k",
+      "usage": "Ozdobne latarnie uliczne wzdłuż Avenida del Sol i Paseo Coral",
+      "gltf_path": "assets/models/polyhaven/street_lamp_01/street_lamp_01_2k.gltf",
+      "local_dir": "assets/models/polyhaven/street_lamp_01",
+      "include_count": 4
+    },
+    {
+      "requested_id": "painted_wooden_bench",
+      "id": "painted_wooden_bench",
+      "name": "Painted Wooden Bench",
+      "authors": "Kirill Sannikov",
+      "url": "https://polyhaven.com/a/painted_wooden_bench",
+      "license": "CC0 1.0",
+      "resolution": "2k",
+      "usage": "Ławki nadmorskie na promenadzie Paseo Coral",
+      "gltf_path": "assets/models/polyhaven/painted_wooden_bench/painted_wooden_bench_2k.gltf",
+      "local_dir": "assets/models/polyhaven/painted_wooden_bench",
+      "include_count": 4
+    },
+    {
+      "requested_id": "outdoor_table_chair_set_01",
+      "id": "outdoor_table_chair_set_01",
+      "name": "Outdoor Table Chair Set 01",
+      "authors": "James Ray Cock",
+      "url": "https://polyhaven.com/a/outdoor_table_chair_set_01",
+      "license": "CC0 1.0",
+      "resolution": "2k",
+      "usage": "Stoliki i krzesła ogródka Café Palma",
+      "gltf_path": "assets/models/polyhaven/outdoor_table_chair_set_01/outdoor_table_chair_set_01_2k.gltf",
+      "local_dir": "assets/models/polyhaven/outdoor_table_chair_set_01",
+      "include_count": 7
+    },
+    {
+      "requested_id": "metal_trash_can",
+      "id": "metal_trash_can",
+      "name": "Metal Trash Can",
+      "authors": "GurJas Studios",
+      "url": "https://polyhaven.com/a/metal_trash_can",
+      "license": "CC0 1.0",
+      "resolution": "1k",
+      "usage": "Kosze uliczne przy chodniku i promenadzie",
+      "gltf_path": "assets/models/polyhaven/metal_trash_can/metal_trash_can_1k.gltf",
+      "local_dir": "assets/models/polyhaven/metal_trash_can",
+      "include_count": 7
+    },
+    {
+      "requested_id": "fire_hydrant",
+      "id": "fire_hydrant",
+      "name": "Fire Hydrant",
+      "authors": "Gonçalo Felício",
+      "url": "https://polyhaven.com/a/fire_hydrant",
+      "license": "CC0 1.0",
+      "resolution": "1k",
+      "usage": "Hydrant przeciwpożarowy przy krawężniku",
+      "gltf_path": "assets/models/polyhaven/fire_hydrant/fire_hydrant_1k.gltf",
+      "local_dir": "assets/models/polyhaven/fire_hydrant",
+      "include_count": 7
+    },
+    {
+      "requested_id": "utility_box_01",
+      "id": "utility_box_01",
+      "name": "Utility Box 01",
+      "authors": "James Ray Cock",
+      "url": "https://polyhaven.com/a/utility_box_01",
+      "license": "CC0 1.0",
+      "resolution": "1k",
+      "usage": "Skrzynka techniczna / elektryczna na chodniku",
+      "gltf_path": "assets/models/polyhaven/utility_box_01/utility_box_01_1k.gltf",
+      "local_dir": "assets/models/polyhaven/utility_box_01",
+      "include_count": 4
+    },
+    {
+      "requested_id": "water_manhole_cover",
+      "id": "water_manhole_cover",
+      "name": "Water Manhole Cover",
+      "authors": "Raunox",
+      "url": "https://polyhaven.com/a/water_manhole_cover",
+      "license": "CC0 1.0",
+      "resolution": "1k",
+      "usage": "Włazy kanalizacyjne w nawierzchni asfaltowej",
+      "gltf_path": "assets/models/polyhaven/water_manhole_cover/water_manhole_cover_1k.gltf",
+      "local_dir": "assets/models/polyhaven/water_manhole_cover",
+      "include_count": 4
+    },
+    {
+      "requested_id": "exterior_aircon_unit",
+      "id": "exterior_aircon_unit",
+      "name": "Exterior Aircon Unit",
+      "authors": "Monsta3D",
+      "url": "https://polyhaven.com/a/exterior_aircon_unit",
+      "license": "CC0 1.0",
+      "resolution": "1k",
+      "usage": "Zewnętrzne jednostki klimatyzacji na elewacjach i dachach",
+      "gltf_path": "assets/models/polyhaven/exterior_aircon_unit/exterior_aircon_unit_1k.gltf",
+      "local_dir": "assets/models/polyhaven/exterior_aircon_unit",
+      "include_count": 13
+    },
+    {
+      "requested_id": "industrial_wall_sconce",
+      "id": "industrial_wall_sconce",
+      "name": "Industrial Wall Sconce",
+      "authors": "Ulan Cabanilla",
+      "url": "https://polyhaven.com/a/industrial_wall_sconce",
+      "license": "CC0 1.0",
+      "resolution": "1k",
+      "usage": "Kinkiety ścienne na kolumnach Café Palma i elewacjach",
+      "gltf_path": "assets/models/polyhaven/industrial_wall_sconce/industrial_wall_sconce_1k.gltf",
+      "local_dir": "assets/models/polyhaven/industrial_wall_sconce",
+      "include_count": 5
+    },
+    {
+      "requested_id": "potted_plant_01",
+      "id": "potted_plant_01",
+      "name": "Potted Plant 01",
+      "authors": "Rico Cilliers",
+      "url": "https://polyhaven.com/a/potted_plant_01",
+      "license": "CC0 1.0",
+      "resolution": "1k",
+      "usage": "Rośliny doniczkowe przy wejściu Hotel Solmara i Café Palma",
+      "gltf_path": "assets/models/polyhaven/potted_plant_01/potted_plant_01_1k.gltf",
+      "local_dir": "assets/models/polyhaven/potted_plant_01",
+      "include_count": 7
+    },
+    {
+      "requested_id": "potted_plant_02",
+      "id": "potted_plant_02",
+      "name": "Potted Plant 02",
+      "authors": "Rico Cilliers",
+      "url": "https://polyhaven.com/a/potted_plant_02",
+      "license": "CC0 1.0",
+      "resolution": "1k",
+      "usage": "Rośliny doniczkowe na patio i promenadzie",
+      "gltf_path": "assets/models/polyhaven/potted_plant_02/potted_plant_02_1k.gltf",
+      "local_dir": "assets/models/polyhaven/potted_plant_02",
+      "include_count": 7
+    },
+    {
+      "requested_id": "fern_02",
+      "id": "fern_02",
+      "name": "Fern 02",
+      "authors": "Rob Tuytel, Rico Cilliers",
+      "url": "https://polyhaven.com/a/fern_02",
+      "license": "CC0 1.0",
+      "resolution": "1k",
+      "usage": "Paprocie tropikalne w rabatach przy palmach",
+      "gltf_path": "assets/models/polyhaven/fern_02/fern_02_1k.gltf",
+      "local_dir": "assets/models/polyhaven/fern_02",
+      "include_count": 4
+    },
+    {
+      "requested_id": "calathea_orbifolia_01",
+      "id": "calathea_orbifolia_01",
+      "name": "Calathea Orbifolia 01",
+      "authors": "Rob Tuytel, Rico Cilliers",
+      "url": "https://polyhaven.com/a/calathea_orbifolia_01",
+      "license": "CC0 1.0",
+      "resolution": "1k",
+      "usage": "Tropikalna roślinność ozdobna w donicach i rabatach",
+      "gltf_path": "assets/models/polyhaven/calathea_orbifolia_01/calathea_orbifolia_01_1k.gltf",
+      "local_dir": "assets/models/polyhaven/calathea_orbifolia_01",
+      "include_count": 4
+    },
+    {
+      "requested_id": "shrub_01",
+      "id": "shrub_01",
+      "name": "Shrub 01",
+      "authors": "Rico Cilliers",
+      "url": "https://polyhaven.com/a/shrub_01",
+      "license": "CC0 1.0",
+      "resolution": "1k",
+      "usage": "Krzewy przybrzeżne przy falochronie i plaży",
+      "gltf_path": "assets/models/polyhaven/shrub_01/shrub_01_1k.gltf",
+      "local_dir": "assets/models/polyhaven/shrub_01",
+      "include_count": 4
+    },
+    {
+      "requested_id": "coast_rocks_01",
+      "id": "coast_rocks_01",
+      "name": "Coast Rocks 01",
+      "authors": "Rob Tuytel, Rico Cilliers",
+      "url": "https://polyhaven.com/a/coast_rocks_01",
+      "license": "CC0 1.0",
+      "resolution": "2k",
+      "usage": "Głazy nadmorskie na północnym i południowym krańcu plaży",
+      "gltf_path": "assets/models/polyhaven/coast_rocks_01/coast_rocks_01_2k.gltf",
+      "local_dir": "assets/models/polyhaven/coast_rocks_01",
+      "include_count": 4
+    },
+    {
+      "requested_id": "coast_rocks_02",
+      "id": "coast_rocks_02",
+      "name": "Coast Rocks 02",
+      "authors": "Rob Tuytel, Rico Cilliers",
+      "url": "https://polyhaven.com/a/coast_rocks_02",
+      "license": "CC0 1.0",
+      "resolution": "2k",
+      "usage": "Formacje skalne przy linii brzegowej",
+      "gltf_path": "assets/models/polyhaven/coast_rocks_02/coast_rocks_02_2k.gltf",
+      "local_dir": "assets/models/polyhaven/coast_rocks_02",
+      "include_count": 4
+    },
+    {
+      "requested_id": "modular_wooden_pier",
+      "id": "modular_wooden_pier",
+      "name": "Modular Wooden Pier",
+      "authors": "Rico Cilliers",
+      "url": "https://polyhaven.com/a/modular_wooden_pier",
+      "license": "CC0 1.0",
+      "resolution": "2k",
+      "usage": "Drewniane molo wchodzące w ocean na plaży",
+      "gltf_path": "assets/models/polyhaven/modular_wooden_pier/modular_wooden_pier_2k.gltf",
+      "local_dir": "assets/models/polyhaven/modular_wooden_pier",
+      "include_count": 7
+    },
+    {
+      "requested_id": "security_camera_01",
+      "id": "security_camera_01",
+      "name": "Security Camera 01",
+      "authors": "Alexander Otterbeck, Yann Kervran",
+      "url": "https://polyhaven.com/a/security_camera_01",
+      "license": "CC0 1.0",
+      "resolution": "1k",
+      "usage": "Kamery monitoringu na elewacjach i przy wejściu do klubu",
+      "gltf_path": "assets/models/polyhaven/security_camera_01/security_camera_01_1k.gltf",
+      "local_dir": "assets/models/polyhaven/security_camera_01",
+      "include_count": 4
+    }
+  ],
+  "errors": []
+}

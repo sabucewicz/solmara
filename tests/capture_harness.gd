@@ -1,16 +1,16 @@
 extends Node
-## Automated screenshot & 1080p benchmark harness for Solmara.
-## Invoked via user CLI args after `--`, e.g.:
-##   -- --capture-dir=screenshots/stage2 --preset=high --shots=sunset,night,rain
-## Or full benchmark sweep:
-##   -- --benchmark-dir=screenshots/stage2 --benchmark-all
+## Automated exact-1080p screenshot & benchmark harness for Solmara.
+## Invoked via CLI user args after `--`, e.g.:
+##   -- --capture-dir=screenshots/stage2_pass2 --preset=high --gi=sdfgi --shots=sunset,night,rain_night,beach_sunset,alley_detail,overview,night_hud
+##   -- --benchmark-dir=screenshots/stage2_pass2 --benchmark-all
 
 var _active := false
-var _capture_dir := "screenshots/stage1"
+var _capture_dir := "screenshots/stage2"
 var _shots: PackedStringArray = PackedStringArray()
 var _benchmark_all := false
 var _preset_arg := "high"
 var _gi_arg := "sdfgi"
+var _keep_hud := false
 
 
 func _ready() -> void:
@@ -29,6 +29,8 @@ func _ready() -> void:
 			_preset_arg = arg.trim_prefix("--preset=")
 		elif arg.begins_with("--gi="):
 			_gi_arg = arg.trim_prefix("--gi=").to_lower()
+		elif arg == "--with-hud":
+			_keep_hud = true
 
 	if _active:
 		call_deferred("_run_harness")
@@ -42,9 +44,11 @@ func _run_harness() -> void:
 		get_tree().quit(1)
 		return
 
-	# Ensure UI debug HUD does not clutter beauty screenshots unless explicitly requested
 	if main.has_method("set_hud_visible"):
-		main.call("set_hud_visible", false)
+		main.call("set_hud_visible", _keep_hud)
+
+	# Allow scene initialization (street build, asset loading, shader warmup)
+	await _wait_frames(35)
 
 	GraphicsSettings.set_voxel_gi_enabled(_gi_arg == "voxelgi")
 	GraphicsSettings.set_preset_by_name(_preset_arg)
@@ -57,43 +61,75 @@ func _run_harness() -> void:
 		"benchmarks": [],
 	}
 
-	if _shots.is_empty():
-		_shots = PackedStringArray(["default"])
-
-	for shot_name in _shots:
-		if main.has_method("configure_shot"):
-			main.call("configure_shot", shot_name)
-		# Let shaders, TAA, SDFGI cascades, SSR, and rain particles converge
-		await _wait_frames(55)
-		var metrics := await _measure_frames(45)
-		var file_path := ProjectSettings.globalize_path("res://%s/%s_%s_%s.png" % [_capture_dir, shot_name, _preset_arg, _gi_arg])
-		var img := get_viewport().get_texture().get_image()
-		var err := img.save_png(file_path)
-		metrics["shot"] = shot_name
-		metrics["file"] = file_path
-		metrics["saved_ok"] = (err == OK)
-		report["shots"].append(metrics)
-		print("[CAPTURE] %s | FPS avg=%.1f min=%.1f 1%%low=%.1f | VRAM=%.1f MB | DC=%d | Tris=%d | file=%s" % [
-			shot_name, metrics["fps_avg"], metrics["fps_min"], metrics["fps_1pct_low"],
-			metrics["vram_total_mb"], metrics["draw_calls"], metrics["primitives"], file_path
-		])
-
-	if _benchmark_all:
-		for preset_key in ["low", "high", "ultra"]:
-			GraphicsSettings.set_voxel_gi_enabled(false)
-			GraphicsSettings.set_preset_by_name(preset_key)
+	if not _shots.is_empty():
+		for shot_name in _shots:
+			var show_hud := _keep_hud or (shot_name == "night_hud")
+			if main.has_method("set_hud_visible"):
+				main.call("set_hud_visible", show_hud)
 			if main.has_method("configure_shot"):
-				main.call("configure_shot", "rain_night")
-			await _wait_frames(50)
-			var bm := await _measure_frames(90)
-			bm["scenario"] = "rain_night_" + preset_key + "_sdfgi"
-			report["benchmarks"].append(bm)
-			print("[BENCH] %s | FPS avg=%.1f min=%.1f 1%%low=%.1f | Frame=%.2f ms | VRAM=%.1f MB | DC=%d" % [
-				bm["scenario"], bm["fps_avg"], bm["fps_min"], bm["fps_1pct_low"],
-				bm["frame_ms_avg"], bm["vram_total_mb"], bm["draw_calls"]
+				main.call("configure_shot", shot_name)
+			# Let TAA, SDFGI cascades, volumetric fog temporal reprojection, SSR, and rain settle
+			await _wait_frames(85)
+			var metrics := await _measure_frames(60)
+			var img := get_viewport().get_texture().get_image()
+			var file_path := ProjectSettings.globalize_path("res://%s/%s_%s_%s.png" % [_capture_dir, shot_name, _preset_arg, _gi_arg])
+			var err := img.save_png(file_path)
+			metrics["shot"] = shot_name
+			metrics["file"] = file_path
+			metrics["image_size"] = "%dx%d" % [img.get_width(), img.get_height()]
+			metrics["saved_ok"] = (err == OK)
+			report["shots"].append(metrics)
+			print("[CAPTURE] %s (%s/%s) | %s | FPS avg=%.1f min=%.1f 1%%low=%.1f | Frame=%.2f ms | VRAM=%.1f MB | DC=%d | Tris=%d" % [
+				shot_name, _preset_arg, _gi_arg, metrics["image_size"],
+				metrics["fps_avg"], metrics["fps_min"], metrics["fps_1pct_low"],
+				metrics["frame_ms_avg"], metrics["vram_total_mb"], metrics["draw_calls"], metrics["primitives"]
 			])
 
-	var json_path := ProjectSettings.globalize_path("res://%s/telemetry_%s_%s.json" % [_capture_dir, _preset_arg, _gi_arg])
+	if _benchmark_all:
+		if main.has_method("set_hud_visible"):
+			main.call("set_hud_visible", false)
+		# Comprehensive 1080p matrix: Low / High / Ultra (SDFGI) + High (VoxelGI) + side-by-side comparison PNGs
+		var matrix := [
+			{"preset": "low", "gi": "sdfgi", "shot": "sunset", "save": false},
+			{"preset": "low", "gi": "sdfgi", "shot": "night", "save": false},
+			{"preset": "low", "gi": "sdfgi", "shot": "rain_night", "save": true},
+			{"preset": "high", "gi": "sdfgi", "shot": "sunset", "save": false},
+			{"preset": "high", "gi": "sdfgi", "shot": "night", "save": true},
+			{"preset": "high", "gi": "sdfgi", "shot": "rain_night", "save": true},
+			{"preset": "ultra", "gi": "sdfgi", "shot": "sunset", "save": false},
+			{"preset": "ultra", "gi": "sdfgi", "shot": "night", "save": false},
+			{"preset": "ultra", "gi": "sdfgi", "shot": "rain_night", "save": true},
+			{"preset": "high", "gi": "voxelgi", "shot": "night", "save": true},
+			{"preset": "high", "gi": "voxelgi", "shot": "rain_night", "save": true},
+		]
+		for item in matrix:
+			var p: String = item["preset"]
+			var g: String = item["gi"]
+			var s: String = item["shot"]
+			GraphicsSettings.set_voxel_gi_enabled(g == "voxelgi")
+			GraphicsSettings.set_preset_by_name(p)
+			if main.has_method("configure_shot"):
+				main.call("configure_shot", s)
+			await _wait_frames(85)
+			var bm := await _measure_frames(90)
+			bm["scenario"] = "%s_%s_%s" % [s, p, g]
+			bm["shot"] = s
+			bm["preset_key"] = p
+			bm["gi_key"] = g
+			if bool(item["save"]):
+				var img := get_viewport().get_texture().get_image()
+				var fp := ProjectSettings.globalize_path("res://%s/bench_%s.png" % [_capture_dir, bm["scenario"]])
+				img.save_png(fp)
+				bm["file"] = fp
+				bm["image_size"] = "%dx%d" % [img.get_width(), img.get_height()]
+			report["benchmarks"].append(bm)
+			print("[BENCH] %s | %s | FPS avg=%.1f min=%.1f 1%%low=%.1f | Frame=%.2f ms | VRAM=%.1f MB (Tex=%.1f MB) | DC=%d | Tris=%d" % [
+				bm["scenario"], bm["resolution"], bm["fps_avg"], bm["fps_min"], bm["fps_1pct_low"],
+				bm["frame_ms_avg"], bm["vram_total_mb"], bm["vram_textures_mb"], bm["draw_calls"], bm["primitives"]
+			])
+
+	var suffix := "benchmark" if _benchmark_all else ("%s_%s" % [_preset_arg, _gi_arg])
+	var json_path := ProjectSettings.globalize_path("res://%s/telemetry_%s.json" % [_capture_dir, suffix])
 	var f := FileAccess.open(json_path, FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify(report, "\t"))

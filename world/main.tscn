@@ -1,47 +1,11 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://world/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://tests/capture_harness.gd" id="2_harness"]
-
-[sub_resource type="ProceduralSkyMaterial" id="SkyMat_1"]
-sky_top_color = Color(0.11, 0.16, 0.34, 1)
-sky_horizon_color = Color(0.95, 0.48, 0.33, 1)
-ground_bottom_color = Color(0.05, 0.06, 0.1, 1)
-ground_horizon_color = Color(0.55, 0.3, 0.25, 1)
-sun_angle_max = 28.0
-
-[sub_resource type="Sky" id="Sky_1"]
-sky_material = SubResource("SkyMat_1")
-
-[sub_resource type="Environment" id="Env_1"]
-background_mode = 2
-sky = SubResource("Sky_1")
-tonemap_mode = 4
-tonemap_white = 6.0
-ssr_enabled = true
-ssao_enabled = true
-sdfgi_enabled = true
-glow_enabled = true
-glow_bloom = 0.2
-volumetric_fog_enabled = true
-volumetric_fog_density = 0.012
-volumetric_fog_albedo = Color(0.95, 0.68, 0.62, 1)
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_1"]
-size = Vector2(80, 80)
-
-[sub_resource type="StandardMaterial3D" id="Mat_Ground"]
-albedo_color = Color(0.1, 0.11, 0.13, 1)
-roughness = 0.12
-
-[sub_resource type="BoxMesh" id="BoxMesh_1"]
-size = Vector3(2, 4, 2)
-
-[sub_resource type="StandardMaterial3D" id="Mat_Neon"]
-albedo_color = Color(0.08, 0.08, 0.12, 1)
-emission_enabled = true
-emission = Color(1.0, 0.25, 0.55, 1)
-emission_energy_multiplier = 3.5
+[ext_resource type="Script" path="res://graphics/environment/environment_controller.gd" id="3_env"]
+[ext_resource type="PackedScene" path="res://world/street/avenida_del_sol.tscn" id="4_street"]
+[ext_resource type="PackedScene" path="res://ui/lookdev_hud.tscn" id="5_hud"]
+[ext_resource type="Script" path="res://audio/ambient_audio_controller.gd" id="6_audio"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -49,43 +13,19 @@ script = ExtResource("1_main")
 [node name="CaptureHarness" type="Node" parent="."]
 script = ExtResource("2_harness")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Env_1")
+[node name="EnvironmentController" type="Node3D" parent="."]
+script = ExtResource("3_env")
 
-[node name="Sun" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.866025, -0.25, 0.433013, 0, 0.866025, 0.5, -0.5, -0.433013, 0.75, 0, 20, 0)
-light_color = Color(1, 0.72, 0.52, 1)
-light_energy = 2.0
-shadow_enabled = true
+[node name="AvenidaDelSol" parent="." instance=ExtResource("4_street")]
 
-[node name="Camera3D" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.965926, 0.258819, 0, -0.258819, 0.965926, 0, 4.5, 14)
-fov = 55.0
+[node name="ShowcaseCamera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 1.75, 34.0)
+current = true
+fov = 60.0
+near = 0.08
+far = 900.0
 
-[node name="TestGround" type="MeshInstance3D" parent="."]
-mesh = SubResource("PlaneMesh_1")
-surface_material_override/0 = SubResource("Mat_Ground")
+[node name="AmbientAudioController" type="Node" parent="."]
+script = ExtResource("6_audio")
 
-[node name="TestPillar" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-mesh = SubResource("BoxMesh_1")
-surface_material_override/0 = SubResource("Mat_Neon")
-
-[node name="HUD" type="CanvasLayer" parent="."]
-
-[node name="Panel" type="PanelContainer" parent="HUD"]
-offset_left = 18.0
-offset_top = 18.0
-offset_right = 540.0
-offset_bottom = 128.0
-
-[node name="Margin" type="MarginContainer" parent="HUD/Panel"]
-layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 8
-
-[node name="InfoLabel" type="Label" parent="HUD/Panel/Margin"]
-layout_mode = 2
-text = "Solmara Bootstrap"
+[node name="LookdevHUD" parent="." instance=ExtResource("5_hud")]

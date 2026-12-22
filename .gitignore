@@ -18,3 +18,8 @@ __pycache__/
 
 # Raw unverified debug captures (keep curated stage screenshots)
 screenshots/tmp/
+
+# Auto-generated VoxelGI bake cache (regenerated on F5)
+world/street/street_voxel_gi_data.res
+
+screenshots/**/*.import

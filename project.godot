@@ -94,3 +94,22 @@ environment/volumetric_fog/volume_depth=64
 global_illumination/sdfgi/probe_ray_count=2
 global_illumination/sdfgi/frames_to_converge=2
 global_illumination/voxel_gi/quality=1
+
+[shader_globals]
+
+solmara_wetness={
+"type": "float",
+"value": 0.45
+}
+solmara_rain={
+"type": "float",
+"value": 0.0
+}
+solmara_night={
+"type": "float",
+"value": 0.35
+}
+solmara_wind={
+"type": "float",
+"value": 0.35
+}

@@ -7,4 +7,4 @@ if not exist "%GODOT%" (
     pause
     exit /b 1
 )
-"%GODOT%" --path "%~dp0" --resolution 1920x1080 %*
+"%GODOT%" --path "%~dp0" --fullscreen --resolution 1920x1080 %*
