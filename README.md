@@ -11,9 +11,10 @@ run_solmara.bat
 ```
 Skrypt uruchamia przenośny silnik Godot 4.8-stable z katalogu `.tools/godot/` w rozdzielczości **1920x1080**.
 
-### Ręcznie z PowerShell
+### Ręcznie z PowerShell (z dowolnego katalogu)
 ```powershell
-.\.tools\godot\Godot_v4.8-stable_win64.exe --path . --resolution 1920x1080
+cd C:\Users\stana\Projects\gta_preview
+.\.tools\godot\Godot_v4.8-stable_win64.exe --path "." --fullscreen --resolution 1920x1080
 ```
 
 ### Sterowanie w scenie Etapu 2 (Ulica Wzorcowa — *Avenida del Sol*)
