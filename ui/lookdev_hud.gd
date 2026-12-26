@@ -1,8 +1,10 @@
 class_name LookdevHUD
 extends CanvasLayer
-## Sleek neo-noir tropical lookdev HUD for Solmara (Godot 4.8 Forward+).
-## Displays real-time performance/VRAM/environment telemetry, interactive graphics
-## & lighting toggles, and a minimal bottom-left controls hint pill.
+## Sleek neo-noir tropical lookdev HUD & interactive Isla Solmara island map
+## for Solmara (Godot 4.8 Forward+).
+## Displays real-time region/altitude/flight & performance/VRAM/environment telemetry,
+## interactive graphics & lighting toggles, a full-island fast-travel map modal ('M'),
+## and a minimal bottom-left controls hint pill.
 
 signal preset_requested(preset_name: String)
 signal sunset_requested()
@@ -11,18 +13,24 @@ signal rain_toggled()
 signal cycle_toggled()
 signal voxel_gi_toggled()
 signal next_camera_requested()
+signal teleport_requested(world_pos: Vector3, region_id: String)
+signal map_toggled(is_open: bool)
+
+const MINIMAP_RES_PATH := "res://assets/island/island_minimap.png"
+const DEFAULT_MAP_HALF_EXTENT := 1800.0
 
 # Neo-Noir Tropical Palette
-const COL_GLASS_BG := Color(0.032, 0.048, 0.086, 0.80)
-const COL_GLASS_BG_SUBTLE := Color(0.028, 0.042, 0.076, 0.76)
-const COL_SHADOW := Color(0.008, 0.012, 0.026, 0.50)
+const COL_GLASS_BG := Color(0.032, 0.048, 0.086, 0.82)
+const COL_GLASS_BG_SUBTLE := Color(0.028, 0.042, 0.076, 0.78)
+const COL_MODAL_BG := Color(0.026, 0.040, 0.074, 0.94)
+const COL_SHADOW := Color(0.008, 0.012, 0.026, 0.54)
 
 const COL_CORAL := Color(1.0, 0.48, 0.40, 1.0)
 const COL_CORAL_SOFT := Color(1.0, 0.48, 0.40, 0.48)
 const COL_CORAL_FILL := Color(0.98, 0.42, 0.36, 0.25)
 
 const COL_CYAN := Color(0.26, 0.88, 0.95, 1.0)
-const COL_CYAN_SOFT := Color(0.26, 0.88, 0.95, 0.42)
+const COL_CYAN_SOFT := Color(0.26, 0.88, 0.95, 0.44)
 const COL_CYAN_FILL := Color(0.18, 0.78, 0.90, 0.23)
 
 const COL_AMBER := Color(0.98, 0.76, 0.28, 1.0)
@@ -36,12 +44,12 @@ const COL_TEXT_PRIMARY := Color(0.95, 0.965, 0.99, 1.0)
 const COL_TEXT_SECONDARY := Color(0.69, 0.76, 0.85, 1.0)
 const COL_TEXT_MUTED := Color(0.50, 0.58, 0.69, 1.0)
 
-const COL_BTN_BG := Color(0.075, 0.105, 0.175, 0.76)
-const COL_BTN_BG_HOVER := Color(0.125, 0.185, 0.290, 0.90)
+const COL_BTN_BG := Color(0.075, 0.105, 0.175, 0.78)
+const COL_BTN_BG_HOVER := Color(0.125, 0.185, 0.290, 0.92)
 const COL_BTN_BG_PRESSED := Color(0.98, 0.44, 0.38, 0.34)
 const COL_BTN_BORDER := Color(0.44, 0.58, 0.74, 0.24)
 
-const CONTROLS_HINT_TEXT := "PPM/Klik: Kamera • WASD+EQ+Shift: Lot • 1/2/3: Grafika • F1/F2/F3/F4: Czas/Deszcz • F5: GI • Tab: Widok • H: Ukryj HUD • F12: Zrzut"
+const CONTROLS_HINT_TEXT := "M: Mapa wyspy & Teleport • Scroll: Prędkość lotu • Tab: Widoki • 1/2/3: Grafika • F1-F4: Czas/Deszcz • F5: GI • H: HUD • F12: Zrzut"
 
 # Scene Node References
 @onready var hud_root: Control = get_node_or_null("HUDRoot") as Control
@@ -55,6 +63,11 @@ const CONTROLS_HINT_TEXT := "PPM/Klik: Kamera • WASD+EQ+Shift: Lot • 1/2/3: 
 @onready var camera_label_node: Label = get_node_or_null("HUDRoot/TopLeftCard/CardMargin/CardVBox/HeaderRow/CameraBadge/CamMargin/CameraLabel") as Label
 
 @onready var top_divider: ColorRect = get_node_or_null("HUDRoot/TopLeftCard/CardMargin/CardVBox/TopDivider") as ColorRect
+@onready var region_label: Label = get_node_or_null("HUDRoot/TopLeftCard/CardMargin/CardVBox/RegionLabel") as Label
+@onready var altitude_label: Label = get_node_or_null("HUDRoot/TopLeftCard/CardMargin/CardVBox/FlightRow/AltitudeLabel") as Label
+@onready var fly_speed_label: Label = get_node_or_null("HUDRoot/TopLeftCard/CardMargin/CardVBox/FlightRow/FlySpeedLabel") as Label
+@onready var coords_label: Label = get_node_or_null("HUDRoot/TopLeftCard/CardMargin/CardVBox/FlightRow/CoordsLabel") as Label
+@onready var mid_divider: ColorRect = get_node_or_null("HUDRoot/TopLeftCard/CardMargin/CardVBox/MidDivider") as ColorRect
 @onready var bottom_divider: ColorRect = get_node_or_null("HUDRoot/TopLeftCard/CardMargin/CardVBox/BottomDivider") as ColorRect
 
 @onready var fps_label: Label = get_node_or_null("HUDRoot/TopLeftCard/CardMargin/CardVBox/PerfRow/FpsLabel") as Label
@@ -84,10 +97,28 @@ const CONTROLS_HINT_TEXT := "PPM/Klik: Kamera • WASD+EQ+Shift: Lot • 1/2/3: 
 @onready var btn_cycle: Button = get_node_or_null("HUDRoot/TopRightDock/SceneBarPanel/SceneMargin/SceneHBox/BtnCycle") as Button
 @onready var btn_voxel_gi: Button = get_node_or_null("HUDRoot/TopRightDock/SceneBarPanel/SceneMargin/SceneHBox/BtnVoxelGI") as Button
 @onready var btn_camera: Button = get_node_or_null("HUDRoot/TopRightDock/SceneBarPanel/SceneMargin/SceneHBox/BtnCamera") as Button
+@onready var btn_map: Button = get_node_or_null("HUDRoot/TopRightDock/SceneBarPanel/SceneMargin/SceneHBox/BtnMap") as Button
 
 # Bottom-Left Minimal Controls Hint Pill
 @onready var bottom_hint_panel: PanelContainer = get_node_or_null("HUDRoot/BottomHintPanel") as PanelContainer
 @onready var hint_label: Label = get_node_or_null("HUDRoot/BottomHintPanel/HintMargin/HintLabel") as Label
+
+# Interactive Full-Island Map Overlay ('M')
+@onready var island_map_overlay: Control = get_node_or_null("HUDRoot/IslandMapOverlay") as Control
+@onready var map_backdrop: ColorRect = get_node_or_null("HUDRoot/IslandMapOverlay/MapBackdrop") as ColorRect
+@onready var map_modal_panel: PanelContainer = get_node_or_null("HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel") as PanelContainer
+@onready var map_accent_dot: Panel = get_node_or_null("HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox/ModalHeader/MapAccentDot") as Panel
+@onready var map_title_label: Label = get_node_or_null("HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox/ModalHeader/MapTitleLabel") as Label
+@onready var map_subtitle_label: Label = get_node_or_null("HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox/ModalHeader/MapSubtitleLabel") as Label
+@onready var map_current_loc_label: Label = get_node_or_null("HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox/ModalHeader/MapCurrentLocLabel") as Label
+@onready var btn_close_map: Button = get_node_or_null("HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox/ModalHeader/BtnCloseMap") as Button
+@onready var map_header_divider: ColorRect = get_node_or_null("HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox/ModalDivider") as ColorRect
+@onready var map_canvas_frame: PanelContainer = get_node_or_null("HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox/ModalBody/MapCanvasFrame") as PanelContainer
+@onready var map_canvas: IslandMapCanvas = get_node_or_null("HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox/ModalBody/MapCanvasFrame/IslandMapCanvas") as IslandMapCanvas
+@onready var sidebar_title_label: Label = get_node_or_null("HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox/ModalBody/RegionsSidebar/SidebarTitleLabel") as Label
+@onready var sidebar_legend_label: RichTextLabel = get_node_or_null("HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox/ModalBody/RegionsSidebar/SidebarLegendLabel") as RichTextLabel
+@onready var regions_list_vbox: VBoxContainer = get_node_or_null("HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox/ModalBody/RegionsSidebar/RegionsScroll/RegionsListVBox") as VBoxContainer
+@onready var sidebar_hint_label: Label = get_node_or_null("HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox/ModalBody/RegionsSidebar/SidebarHintLabel") as Label
 
 # Cached Reusable StyleBoxes (avoid per-frame allocations)
 var _sb_btn_normal: StyleBoxFlat
@@ -108,6 +139,9 @@ var _sb_badge_coral: StyleBoxFlat
 var _sb_badge_muted: StyleBoxFlat
 var _sb_badge_warm: StyleBoxFlat
 
+var _sb_region_item_normal: StyleBoxFlat
+var _sb_region_item_hover: StyleBoxFlat
+
 # Smoothed Frame-Time Tracking (trimmed ring buffer rejects single-frame screenshot/compile stalls)
 const FPS_WINDOW_SIZE := 12
 var _delta_ring: PackedFloat32Array = PackedFloat32Array()
@@ -123,6 +157,18 @@ var _state_cycle_active: bool = false
 var _state_gi_mode: String = ""
 var _state_weather_raining: int = -1
 
+# Island Map & Location State
+var _map_open: bool = false
+var _map_half_extent: float = DEFAULT_MAP_HALF_EXTENT
+var _map_regions: Array[Dictionary] = []
+var _minimap_loaded: bool = false
+var _sidebar_region_buttons: Dictionary = {}  # region_id -> Button
+var _sidebar_distance_labels: Dictionary = {} # region_id -> Label
+var _last_world_pos: Vector3 = Vector3.ZERO
+var _last_yaw_rad: float = 0.0
+var _last_altitude_m: float = 2.0
+var _last_region_text: String = "Bahía Solmara • Avenida del Sol"
+
 
 func _ready() -> void:
 	_build_styleboxes()
@@ -135,6 +181,8 @@ func _ready() -> void:
 		hint_label.text = CONTROLS_HINT_TEXT
 	if camera_badge != null:
 		camera_badge.visible = false
+	if island_map_overlay != null:
+		island_map_overlay.visible = false
 
 	# Initialize preset pill highlight from autoload if present
 	var gs := _get_graphics_settings()
@@ -145,6 +193,11 @@ func _ready() -> void:
 
 	_apply_gi_badge("SDFGI")
 	_apply_weather_badge("Bezchmurnie", false)
+
+	# Initialize default 11 Isla Solmara fast-travel destinations & attempt minimap load
+	set_map_regions(_build_default_island_regions())
+	reload_minimap_texture(MINIMAP_RES_PATH)
+	_connect_map_interactions()
 
 
 func _process(delta: float) -> void:
@@ -180,6 +233,10 @@ func _compute_trimmed_mean_ms() -> float:
 	return total / float(hi - lo)
 
 
+# ------------------------------------------------------------------------------
+# Public HUD & Island Map API
+# ------------------------------------------------------------------------------
+
 func set_hud_visible(visible_flag: bool) -> void:
 	visible = visible_flag
 
@@ -198,9 +255,90 @@ func set_active_preset(preset_name: String) -> void:
 	_apply_button_state(btn_preset_ultra, key == "ultra", "cyan")
 
 
-func update_telemetry(telemetry: Dictionary, env_state: Dictionary = {}, camera_label: String = "") -> void:
+func toggle_island_map() -> void:
+	set_island_map_open(not _map_open)
+
+
+func set_island_map_open(open: bool) -> void:
+	var changed := (open != _map_open)
+	_map_open = open
+	if island_map_overlay != null:
+		island_map_overlay.visible = open
+	_apply_button_state(btn_map, open, "cyan")
+
+	if open:
+		if not _minimap_loaded:
+			reload_minimap_texture(MINIMAP_RES_PATH)
+		if map_canvas != null:
+			map_canvas.set_player_state(_last_world_pos, _last_yaw_rad)
+			map_canvas.queue_redraw()
+		_refresh_map_header_and_distances()
+
+	if changed:
+		map_toggled.emit(open)
+
+
+func is_island_map_open() -> bool:
+	return _map_open
+
+
+func set_map_bounds(half_extent: float) -> void:
+	_map_half_extent = maxf(half_extent, 100.0)
+	if map_canvas != null:
+		map_canvas.map_half_extent = _map_half_extent
+		map_canvas.queue_redraw()
+
+
+func set_map_regions(regions: Array) -> void:
+	var normalized: Array[Dictionary] = []
+	var source := regions if not regions.is_empty() else _build_default_island_regions()
+	for idx in range(source.size()):
+		var entry: Variant = source[idx]
+		if not (entry is Dictionary):
+			continue
+		normalized.append(_normalize_region_entry(entry as Dictionary, idx))
+
+	if normalized.is_empty():
+		normalized = _build_default_island_regions()
+
+	_map_regions = normalized
+	if map_canvas != null:
+		map_canvas.set_regions(_map_regions)
+	_rebuild_region_sidebar()
+
+
+func reload_minimap_texture(res_path: String = MINIMAP_RES_PATH) -> bool:
+	var tex: Texture2D = null
+	if ResourceLoader.exists(res_path):
+		var loaded := ResourceLoader.load(res_path)
+		if loaded is Texture2D:
+			tex = loaded as Texture2D
+
+	if tex == null:
+		var abs_path := ProjectSettings.globalize_path(res_path) if res_path.begins_with("res://") else res_path
+		if FileAccess.file_exists(res_path) or FileAccess.file_exists(abs_path):
+			var img := Image.new()
+			var err := img.load(abs_path)
+			if err != OK and abs_path != res_path:
+				err = img.load(res_path)
+			if err == OK and not img.is_empty():
+				tex = ImageTexture.create_from_image(img)
+
+	_minimap_loaded = (tex != null)
+	if map_canvas != null:
+		map_canvas.set_minimap_texture(tex)
+	return _minimap_loaded
+
+
+func update_telemetry(
+	telemetry: Dictionary,
+	env_state: Dictionary = {},
+	camera_label: String = "",
+	location_info: Dictionary = {}
+) -> void:
 	var t := telemetry if telemetry != null else {}
 	var e := env_state if env_state != null else {}
+	var loc := location_info if location_info != null else {}
 
 	# --- 1. Live Smoothed FPS & Frame Time ---
 	var raw_fps := float(t.get("fps", 0.0))
@@ -224,7 +362,10 @@ func update_telemetry(telemetry: Dictionary, env_state: Dictionary = {}, camera_
 	if frame_ms_label != null:
 		frame_ms_label.text = "%.1f ms" % display_ms
 
-	# --- 2. Hardware & Resolution ---
+	# --- 2. Live Region, Altitude, Fly Speed & Island Coordinates ---
+	_update_location_telemetry(loc)
+
+	# --- 3. Hardware & Resolution ---
 	var gpu_name := str(t.get("gpu", "GPU")).strip_edges()
 	if gpu_name.is_empty():
 		gpu_name = RenderingServer.get_video_adapter_name()
@@ -236,7 +377,7 @@ func update_telemetry(telemetry: Dictionary, env_state: Dictionary = {}, camera_
 	if hw_gpu_label != null:
 		hw_gpu_label.text = "%s  •  %s" % [gpu_name, res_str]
 
-	# --- 3. VRAM & Draw Calls / Triangles ---
+	# --- 4. VRAM & Draw Calls / Triangles ---
 	var vram_total := float(t.get("vram_total_mb", 0.0))
 	var vram_tex := float(t.get("vram_textures_mb", 0.0))
 	if vram_label != null:
@@ -247,7 +388,7 @@ func update_telemetry(telemetry: Dictionary, env_state: Dictionary = {}, camera_
 	if render_stats_label != null:
 		render_stats_label.text = "Draw Calls: %d  •  Trójkąty: %s" % [draw_calls, _format_compact_count(triangles)]
 
-	# --- 4. Active Graphics Preset & GI Mode ---
+	# --- 5. Active Graphics Preset & GI Mode ---
 	var preset_str := str(t.get("preset", ""))
 	if not preset_str.is_empty():
 		set_active_preset(preset_str)
@@ -257,7 +398,7 @@ func update_telemetry(telemetry: Dictionary, env_state: Dictionary = {}, camera_
 		gi_mode = "SDFGI"
 	_apply_gi_badge(gi_mode)
 
-	# --- 5. Camera View Badge ---
+	# --- 6. Camera View Badge ---
 	var cam_text := camera_label.strip_edges()
 	if camera_badge != null and camera_label_node != null:
 		if cam_text.is_empty():
@@ -266,7 +407,7 @@ func update_telemetry(telemetry: Dictionary, env_state: Dictionary = {}, camera_
 			camera_badge.visible = true
 			camera_label_node.text = cam_text
 
-	# --- 6. Environment State (Time, Weather, Day/Night Cycle) ---
+	# --- 7. Environment State (Time, Weather, Day/Night Cycle) ---
 	var time_display := _resolve_time_display(e)
 	if time_label != null:
 		time_label.text = time_display
@@ -297,6 +438,391 @@ func update_telemetry(telemetry: Dictionary, env_state: Dictionary = {}, camera_
 		_apply_button_state(btn_cycle, is_cycle, "amber")
 
 
+func _update_location_telemetry(loc: Dictionary) -> void:
+	var has_loc := not loc.is_empty()
+
+	var world_pos_val: Variant = loc.get("world_pos", _last_world_pos)
+	if world_pos_val is Vector3:
+		_last_world_pos = world_pos_val as Vector3
+	elif world_pos_val is Vector2:
+		var v2 := world_pos_val as Vector2
+		_last_world_pos = Vector3(v2.x, _last_altitude_m, v2.y)
+
+	if loc.has("yaw_rad") and (loc["yaw_rad"] is float or loc["yaw_rad"] is int):
+		_last_yaw_rad = float(loc["yaw_rad"])
+
+	var alt_m: float
+	if loc.has("altitude_m") and (loc["altitude_m"] is float or loc["altitude_m"] is int):
+		alt_m = float(loc["altitude_m"])
+	elif has_loc and loc.has("world_pos"):
+		alt_m = _last_world_pos.y
+	else:
+		alt_m = _last_altitude_m
+	_last_altitude_m = alt_m
+
+	var r_name := str(loc.get("region_name", "")).strip_edges()
+	var r_sub := str(loc.get("region_subtitle", "")).strip_edges()
+	if not r_name.is_empty():
+		_last_region_text = ("%s • %s" % [r_name, r_sub]) if not r_sub.is_empty() else r_name
+	elif not has_loc and _last_region_text.is_empty():
+		_last_region_text = "Bahía Solmara • Avenida del Sol"
+
+	if region_label != null:
+		region_label.text = _last_region_text
+
+	var fly_speed := float(loc.get("fly_speed", 9.0))
+	if altitude_label != null:
+		altitude_label.text = "Wys.: %d m n.p.m." % int(round(alt_m))
+	if fly_speed_label != null:
+		if fly_speed >= 100.0 or is_equal_approx(fly_speed, roundf(fly_speed)):
+			fly_speed_label.text = "•  Prędkość: %d m/s" % int(round(fly_speed))
+		else:
+			fly_speed_label.text = "•  Prędkość: %.1f m/s" % fly_speed
+	if coords_label != null:
+		if has_loc and loc.has("world_pos"):
+			coords_label.visible = true
+			coords_label.text = "X:%d Z:%d" % [int(round(_last_world_pos.x)), int(round(_last_world_pos.z))]
+		else:
+			coords_label.visible = false
+
+	# Keep live player arrow & distances fresh if the island map is open
+	if _map_open:
+		if map_canvas != null:
+			map_canvas.set_player_state(_last_world_pos, _last_yaw_rad)
+		_refresh_map_header_and_distances()
+
+
+# ------------------------------------------------------------------------------
+# Island Map Overlay Interactions & Region List
+# ------------------------------------------------------------------------------
+
+func _connect_map_interactions() -> void:
+	if btn_close_map != null:
+		btn_close_map.pressed.connect(func() -> void: set_island_map_open(false))
+
+	if map_backdrop != null:
+		map_backdrop.gui_input.connect(_on_map_backdrop_gui_input)
+
+	if map_canvas != null:
+		map_canvas.location_selected.connect(_on_map_location_selected)
+		map_canvas.region_hovered.connect(_on_map_canvas_region_hovered)
+
+
+func _on_map_backdrop_gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.pressed and (mb.button_index == MOUSE_BUTTON_LEFT or mb.button_index == MOUSE_BUTTON_RIGHT):
+			set_island_map_open(false)
+			map_backdrop.accept_event()
+
+
+func _on_map_location_selected(world_pos: Vector3, region_id: String) -> void:
+	set_island_map_open(false)
+	teleport_requested.emit(world_pos, region_id)
+
+
+func _on_map_canvas_region_hovered(region_id: String) -> void:
+	for rid in _sidebar_region_buttons.keys():
+		var btn: Button = _sidebar_region_buttons[rid] as Button
+		if btn == null:
+			continue
+		var is_match := (not region_id.is_empty() and str(rid) == region_id)
+		btn.add_theme_stylebox_override("normal", _sb_region_item_hover if is_match else _sb_region_item_normal)
+
+
+func _rebuild_region_sidebar() -> void:
+	if regions_list_vbox == null:
+		return
+	for child in regions_list_vbox.get_children():
+		child.queue_free()
+	_sidebar_region_buttons.clear()
+	_sidebar_distance_labels.clear()
+
+	for r in _map_regions:
+		var rid := str(r.get("id", ""))
+		var rname := str(r.get("name", "Region"))
+		var rsub := str(r.get("subtitle", ""))
+		var rpos: Vector3 = r.get("pos", Vector3.ZERO)
+		var cat := str(r.get("category", "city"))
+		var accent := _category_accent(cat)
+
+		var btn := Button.new()
+		btn.name = "RegionBtn_" + rid
+		btn.focus_mode = Control.FOCUS_NONE
+		btn.mouse_filter = Control.MOUSE_FILTER_STOP
+		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		btn.custom_minimum_size = Vector2(0.0, 44.0)
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.add_theme_stylebox_override("normal", _sb_region_item_normal)
+		btn.add_theme_stylebox_override("hover", _sb_region_item_hover)
+		btn.add_theme_stylebox_override("pressed", _sb_btn_pressed)
+
+		var row_margin := MarginContainer.new()
+		row_margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+		row_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row_margin.add_theme_constant_override("margin_left", 10)
+		row_margin.add_theme_constant_override("margin_right", 10)
+		row_margin.add_theme_constant_override("margin_top", 5)
+		row_margin.add_theme_constant_override("margin_bottom", 5)
+		btn.add_child(row_margin)
+
+		var hbox := HBoxContainer.new()
+		hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hbox.add_theme_constant_override("separation", 9)
+		row_margin.add_child(hbox)
+
+		var dot := Panel.new()
+		dot.custom_minimum_size = Vector2(8.0, 8.0)
+		dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var dot_sb := StyleBoxFlat.new()
+		dot_sb.bg_color = accent
+		dot_sb.set_corner_radius_all(4)
+		dot.add_theme_stylebox_override("panel", dot_sb)
+		hbox.add_child(dot)
+
+		var text_vbox := VBoxContainer.new()
+		text_vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		text_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		text_vbox.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		text_vbox.add_theme_constant_override("separation", 1)
+		hbox.add_child(text_vbox)
+
+		var name_lbl := Label.new()
+		name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		name_lbl.text = rname
+		name_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		_style_label(name_lbl, 12, COL_TEXT_PRIMARY)
+		text_vbox.add_child(name_lbl)
+
+		if not rsub.is_empty():
+			var sub_lbl := Label.new()
+			sub_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			sub_lbl.text = rsub
+			sub_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			_style_label(sub_lbl, 10, COL_TEXT_SECONDARY)
+			text_vbox.add_child(sub_lbl)
+
+		var dist_lbl := Label.new()
+		dist_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		dist_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		dist_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_style_label(dist_lbl, 10, COL_TEXT_MUTED)
+		hbox.add_child(dist_lbl)
+
+		btn.pressed.connect(_on_map_location_selected.bind(rpos, rid))
+		btn.mouse_entered.connect(func() -> void:
+			if map_canvas != null:
+				map_canvas.set_external_hovered_region(rid)
+		)
+		btn.mouse_exited.connect(func() -> void:
+			if map_canvas != null:
+				map_canvas.set_external_hovered_region("")
+		)
+
+		regions_list_vbox.add_child(btn)
+		_sidebar_region_buttons[rid] = btn
+		_sidebar_distance_labels[rid] = dist_lbl
+
+	_refresh_map_header_and_distances()
+
+
+func _refresh_map_header_and_distances() -> void:
+	if map_current_loc_label != null:
+		map_current_loc_label.text = "%s  •  Wys.: %d m n.p.m." % [_last_region_text, int(round(_last_altitude_m))]
+
+	var cam_xz := Vector2(_last_world_pos.x, _last_world_pos.z)
+	for r in _map_regions:
+		var rid := str(r.get("id", ""))
+		var dist_lbl: Label = _sidebar_distance_labels.get(rid, null) as Label
+		if dist_lbl == null:
+			continue
+		var rpos: Vector3 = r.get("pos", Vector3.ZERO)
+		var d_m := cam_xz.distance_to(Vector2(rpos.x, rpos.z))
+		if d_m >= 1000.0:
+			dist_lbl.text = "%.1f km" % (d_m / 1000.0)
+		else:
+			dist_lbl.text = "%d m" % int(round(d_m))
+
+
+func _build_default_island_regions() -> Array[Dictionary]:
+	return [
+		{
+			"id": "bahia_solmara",
+			"name": "Bahía Solmara",
+			"subtitle": "Avenida del Sol",
+			"pos": Vector3(0.0, 0.0, 0.0),
+			"category": "city",
+			"label_offset": "right",
+		},
+		{
+			"id": "distrito_central",
+			"name": "Distrito Central",
+			"subtitle": "Downtown",
+			"pos": Vector3(-340.0, 0.0, 160.0),
+			"category": "city",
+			"label_offset": "below",
+		},
+		{
+			"id": "puerto_calma",
+			"name": "Puerto Calma",
+			"subtitle": "Port & Marina",
+			"pos": Vector3(-220.0, 0.0, 860.0),
+			"category": "port",
+			"label_offset": "below",
+		},
+		{
+			"id": "mirador_del_sol",
+			"name": "Mirador del Sol",
+			"subtitle": "Punkt widokowy 148m",
+			"pos": Vector3(95.0, 148.0, -420.0),
+			"category": "viewpoint",
+			"label_offset": "right",
+		},
+		{
+			"id": "pico_solmara",
+			"name": "Pico Solmara",
+			"subtitle": "Szczyt 315m",
+			"pos": Vector3(-220.0, 315.0, -440.0),
+			"category": "peak",
+			"label_offset": "above",
+		},
+		{
+			"id": "pueblo_vista",
+			"name": "Pueblo Vista",
+			"subtitle": "Wioska górska",
+			"pos": Vector3(-760.0, 0.0, -290.0),
+			"category": "village",
+			"label_offset": "left",
+		},
+		{
+			"id": "valle_verde",
+			"name": "Valle Verde",
+			"subtitle": "Stacja & Diner",
+			"pos": Vector3(-680.0, 0.0, 240.0),
+			"category": "village",
+			"label_offset": "above",
+		},
+		{
+			"id": "aldea_palmar",
+			"name": "Aldea Palmar",
+			"subtitle": "Wioska rybacka",
+			"pos": Vector3(-1050.0, 0.0, 360.0),
+			"category": "village",
+			"label_offset": "below",
+		},
+		{
+			"id": "cala_esmeralda",
+			"name": "Cala Esmeralda",
+			"subtitle": "Laguna",
+			"pos": Vector3(-480.0, 0.0, -1040.0),
+			"category": "nature",
+			"label_offset": "left",
+		},
+		{
+			"id": "puerto_norte",
+			"name": "Puerto Norte",
+			"subtitle": "Miasto północne",
+			"pos": Vector3(210.0, 0.0, -1020.0),
+			"category": "city",
+			"label_offset": "right",
+		},
+		{
+			"id": "punta_faro",
+			"name": "Punta Faro",
+			"subtitle": "Latarnia morska",
+			"pos": Vector3(920.0, 0.0, -820.0),
+			"category": "landmark",
+			"label_offset": "below",
+		},
+	]
+
+
+func _normalize_region_entry(d: Dictionary, idx: int) -> Dictionary:
+	var rid := str(d.get("id", d.get("region_id", "region_%d" % idx))).strip_edges()
+	var rname := str(d.get("name", d.get("region_name", d.get("label", rid)))).strip_edges()
+	var rsub := str(d.get("subtitle", d.get("region_subtitle", d.get("desc", d.get("description", ""))))).strip_edges()
+
+	var pos := Vector3.ZERO
+	var found_pos := false
+	for pk in ["pos", "position", "world_pos", "center", "teleport_pos"]:
+		if d.has(pk):
+			var pv: Variant = d[pk]
+			if pv is Vector3:
+				pos = pv as Vector3
+				found_pos = true
+				break
+			elif pv is Vector2:
+				var v2 := pv as Vector2
+				pos = Vector3(v2.x, float(d.get("altitude_m", d.get("y", 0.0))), v2.y)
+				found_pos = true
+				break
+			elif pv is Array and pv.size() >= 3:
+				pos = Vector3(float(pv[0]), float(pv[1]), float(pv[2]))
+				found_pos = true
+				break
+			elif pv is Array and pv.size() == 2:
+				pos = Vector3(float(pv[0]), float(d.get("altitude_m", d.get("y", 0.0))), float(pv[1]))
+				found_pos = true
+				break
+	if not found_pos:
+		pos = Vector3(float(d.get("x", 0.0)), float(d.get("y", d.get("altitude_m", 0.0))), float(d.get("z", 0.0)))
+
+	var category := str(d.get("category", d.get("type", d.get("kind", "")))).strip_edges().to_lower()
+	if category.is_empty():
+		category = _infer_region_category(rid, rname, rsub)
+
+	var label_offset := str(d.get("label_offset", "")).strip_edges().to_lower()
+	if label_offset.is_empty():
+		label_offset = _default_label_offset_for_region(rid, pos)
+
+	return {
+		"id": rid,
+		"name": rname,
+		"subtitle": rsub,
+		"pos": pos,
+		"category": category,
+		"label_offset": label_offset,
+	}
+
+
+func _infer_region_category(rid: String, rname: String, rsub: String) -> String:
+	var blob := ("%s %s %s" % [rid, rname, rsub]).to_lower()
+	if blob.contains("pico") or blob.contains("szczyt") or blob.contains("mirador") or blob.contains("faro") or blob.contains("latarnia"):
+		return "peak"
+	if blob.contains("port") or blob.contains("marina") or blob.contains("cala") or blob.contains("laguna") or blob.contains("plaza"):
+		return "port"
+	if blob.contains("pueblo") or blob.contains("aldea") or blob.contains("valle") or blob.contains("wioska") or blob.contains("diner"):
+		return "village"
+	return "city"
+
+
+func _default_label_offset_for_region(rid: String, pos: Vector3) -> String:
+	match rid.to_lower():
+		"bahia_solmara", "mirador_del_sol", "puerto_norte":
+			return "right"
+		"pueblo_vista", "cala_esmeralda":
+			return "left"
+		"pico_solmara", "valle_verde":
+			return "above"
+		"distrito_central", "puerto_calma", "aldea_palmar", "punta_faro":
+			return "below"
+	return "right" if pos.x >= 0.0 else "left"
+
+
+func _category_accent(category: String) -> Color:
+	match category.to_lower():
+		"port", "harbor", "nature", "lagoon", "beach":
+			return COL_CYAN
+		"peak", "mountain", "viewpoint", "landmark", "lighthouse":
+			return COL_AMBER
+		"village", "town", "valley":
+			return COL_EMERALD
+		_:
+			return COL_CORAL
+
+
 # ------------------------------------------------------------------------------
 # Button Handlers & Signals
 # ------------------------------------------------------------------------------
@@ -321,6 +847,8 @@ func _connect_buttons() -> void:
 		btn_voxel_gi.pressed.connect(_on_voxel_gi_pressed)
 	if btn_camera != null:
 		btn_camera.pressed.connect(func() -> void: next_camera_requested.emit())
+	if btn_map != null:
+		btn_map.pressed.connect(toggle_island_map)
 
 
 func _on_preset_pressed(preset_key: String) -> void:
@@ -397,6 +925,9 @@ func _build_styleboxes() -> void:
 	_sb_badge_muted = _make_pill_style(Color(0.12, 0.16, 0.24, 0.65), Color(0.48, 0.56, 0.68, 0.32), 1, 6, 8.0, 2.0)
 	_sb_badge_warm = _make_pill_style(Color(0.68, 0.44, 0.18, 0.24), Color(0.98, 0.72, 0.36, 0.52), 1, 6, 8.0, 2.0)
 
+	_sb_region_item_normal = _make_pill_style(Color(0.055, 0.082, 0.142, 0.76), Color(0.36, 0.52, 0.68, 0.24), 1, 8, 0.0, 0.0)
+	_sb_region_item_hover = _make_pill_style(Color(0.105, 0.185, 0.275, 0.92), Color(0.28, 0.88, 0.95, 0.78), 1, 8, 0.0, 0.0)
+
 
 func _apply_neo_noir_styling() -> void:
 	# Main glass panels
@@ -420,26 +951,48 @@ func _apply_neo_noir_styling() -> void:
 			"panel",
 			_make_glass_card_style(COL_GLASS_BG_SUBTLE, Color(0.56, 0.72, 0.86, 0.26), 8, 1)
 		)
+	if map_modal_panel != null:
+		map_modal_panel.add_theme_stylebox_override(
+			"panel",
+			_make_glass_card_style(COL_MODAL_BG, Color(0.28, 0.86, 0.94, 0.52), 14, 2)
+		)
+	if map_canvas_frame != null:
+		var frame_sb := StyleBoxFlat.new()
+		frame_sb.bg_color = Color(0.018, 0.032, 0.062, 0.96)
+		frame_sb.border_color = Color(0.28, 0.84, 0.94, 0.45)
+		frame_sb.set_border_width_all(1)
+		frame_sb.set_corner_radius_all(8)
+		map_canvas_frame.add_theme_stylebox_override("panel", frame_sb)
 
-	# Glowing coral accent dot next to SOLMARA title
-	if accent_dot != null:
+	# Glowing coral accent dots
+	for dot in [accent_dot, map_accent_dot]:
+		if dot == null:
+			continue
 		var dot_sb := StyleBoxFlat.new()
 		dot_sb.bg_color = COL_CORAL
 		dot_sb.set_corner_radius_all(5)
 		dot_sb.shadow_color = Color(1.0, 0.45, 0.38, 0.65)
 		dot_sb.shadow_size = 5
-		accent_dot.add_theme_stylebox_override("panel", dot_sb)
+		dot.add_theme_stylebox_override("panel", dot_sb)
 
 	# Dividers
 	if top_divider != null:
 		top_divider.color = Color(1.0, 0.52, 0.44, 0.34)
+	if mid_divider != null:
+		mid_divider.color = Color(0.46, 0.64, 0.78, 0.20)
 	if bottom_divider != null:
 		bottom_divider.color = Color(0.30, 0.84, 0.92, 0.24)
+	if map_header_divider != null:
+		map_header_divider.color = Color(0.28, 0.84, 0.92, 0.28)
 
 	# Typography colors & sizes
 	_style_label(title_label, 15, COL_TEXT_PRIMARY)
 	_style_label(subtitle_label, 13, COL_CYAN)
 	_style_label(camera_label_node, 11, COL_CYAN)
+	_style_label(region_label, 13, COL_TEXT_PRIMARY)
+	_style_label(altitude_label, 12, COL_CYAN)
+	_style_label(fly_speed_label, 12, Color(0.99, 0.72, 0.62, 0.95))
+	_style_label(coords_label, 11, COL_TEXT_MUTED)
 	_style_label(fps_label, 22, COL_EMERALD)
 	_style_label(frame_ms_label, 13, COL_TEXT_SECONDARY)
 	_style_label(gi_label, 11, COL_CYAN)
@@ -450,6 +1003,16 @@ func _apply_neo_noir_styling() -> void:
 	_style_label(weather_label, 11, COL_TEXT_PRIMARY)
 	_style_label(preset_tag_label, 11, COL_TEXT_MUTED)
 	_style_label(hint_label, 12, Color(0.76, 0.83, 0.91, 0.92))
+
+	_style_label(map_title_label, 16, COL_TEXT_PRIMARY)
+	_style_label(map_subtitle_label, 13, COL_CYAN)
+	_style_label(map_current_loc_label, 12, COL_TEXT_SECONDARY)
+	_style_label(sidebar_title_label, 11, COL_CORAL)
+	if sidebar_legend_label != null:
+		sidebar_legend_label.add_theme_font_size_override("normal_font_size", 10)
+		sidebar_legend_label.add_theme_color_override("default_color", COL_TEXT_SECONDARY)
+		sidebar_legend_label.text = "[color=#ff7a66]●[/color] Miasta   [color=#4deba8]●[/color] Wioski   [color=#fcc74c]●[/color] Szczyty   [color=#42e0f2]●[/color] Wybrzeże"
+	_style_label(sidebar_hint_label, 11, COL_TEXT_SECONDARY)
 
 	if camera_badge != null:
 		camera_badge.add_theme_stylebox_override("panel", _sb_badge_cyan)
@@ -472,6 +1035,7 @@ func _configure_mouse_filters() -> void:
 		"HUDRoot/TopLeftCard/CardMargin",
 		"HUDRoot/TopLeftCard/CardMargin/CardVBox",
 		"HUDRoot/TopLeftCard/CardMargin/CardVBox/HeaderRow",
+		"HUDRoot/TopLeftCard/CardMargin/CardVBox/FlightRow",
 		"HUDRoot/TopLeftCard/CardMargin/CardVBox/PerfRow",
 		"HUDRoot/TopLeftCard/CardMargin/CardVBox/EnvRow",
 		"HUDRoot/TopRightDock",
@@ -480,15 +1044,26 @@ func _configure_mouse_filters() -> void:
 		"HUDRoot/TopRightDock/SceneBarPanel/SceneMargin",
 		"HUDRoot/TopRightDock/SceneBarPanel/SceneMargin/SceneHBox",
 		"HUDRoot/BottomHintPanel/HintMargin",
+		"HUDRoot/IslandMapOverlay/MapCenter",
+		"HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin",
+		"HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox",
+		"HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox/ModalHeader",
+		"HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox/ModalBody",
+		"HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox/ModalBody/RegionsSidebar",
 	]:
 		var ctrl := get_node_or_null(container_path) as Control
 		if ctrl != null:
 			ctrl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	# Stop clicks on visible panels & buttons so mouse-look is never triggered by HUD clicks
-	for panel in [top_left_card, preset_bar_panel, scene_bar_panel, bottom_hint_panel]:
+	# Stop clicks on visible panels, modal backdrop & buttons so mouse-look is never triggered
+	for panel in [top_left_card, preset_bar_panel, scene_bar_panel, bottom_hint_panel, map_modal_panel, map_canvas_frame]:
 		if panel != null:
 			panel.mouse_filter = Control.MOUSE_FILTER_STOP
+
+	if island_map_overlay != null:
+		island_map_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	if map_backdrop != null:
+		map_backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
 
 	for btn in _all_buttons():
 		if btn != null:
@@ -506,6 +1081,8 @@ func _all_buttons() -> Array[Button]:
 		btn_cycle,
 		btn_voxel_gi,
 		btn_camera,
+		btn_map,
+		btn_close_map,
 	]
 
 
@@ -596,7 +1173,7 @@ func _make_glass_card_style(bg: Color, border: Color, radius: int, top_border: i
 	sb.border_width_top = top_border
 	sb.set_corner_radius_all(radius)
 	sb.shadow_color = COL_SHADOW
-	sb.shadow_size = 10
+	sb.shadow_size = 12
 	sb.shadow_offset = Vector2(0.0, 4.0)
 	sb.anti_aliasing = true
 	sb.anti_aliasing_size = 1.0
@@ -694,7 +1271,6 @@ func _resolve_rain_intensity(e: Dictionary) -> float:
 
 
 func _resolve_time_display(e: Dictionary) -> String:
-	# If caller passes a pre-formatted combined string containing "—" or "-", use it directly
 	for full_key in ["time_display", "time_label", "time_text"]:
 		if e.has(full_key):
 			var s := str(e[full_key]).strip_edges()

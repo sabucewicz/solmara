@@ -1,9 +1,10 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://ui/lookdev_hud.gd" id="1_hud"]
+[ext_resource type="Script" path="res://ui/island_map_canvas.gd" id="2_map_canvas"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_Card"]
-bg_color = Color(0.032, 0.048, 0.086, 0.8)
+bg_color = Color(0.032, 0.048, 0.086, 0.82)
 border_width_left = 1
 border_width_top = 2
 border_width_right = 1
@@ -13,27 +14,27 @@ corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
-shadow_color = Color(0.008, 0.012, 0.026, 0.5)
-shadow_size = 10
+shadow_color = Color(0.008, 0.012, 0.026, 0.54)
+shadow_size = 12
 shadow_offset = Vector2(0, 4)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_Bar"]
-bg_color = Color(0.032, 0.048, 0.086, 0.8)
+bg_color = Color(0.032, 0.048, 0.086, 0.82)
 border_width_left = 1
 border_width_top = 2
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.26, 0.88, 0.95, 0.42)
+border_color = Color(0.26, 0.88, 0.95, 0.44)
 corner_radius_top_left = 9
 corner_radius_top_right = 9
 corner_radius_bottom_right = 9
 corner_radius_bottom_left = 9
-shadow_color = Color(0.008, 0.012, 0.026, 0.5)
-shadow_size = 10
+shadow_color = Color(0.008, 0.012, 0.026, 0.54)
+shadow_size = 12
 shadow_offset = Vector2(0, 4)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_Hint"]
-bg_color = Color(0.028, 0.042, 0.076, 0.76)
+bg_color = Color(0.028, 0.042, 0.076, 0.78)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
@@ -54,6 +55,21 @@ corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
+[sub_resource type="StyleBoxFlat" id="StyleBox_Modal"]
+bg_color = Color(0.026, 0.04, 0.074, 0.94)
+border_width_left = 1
+border_width_top = 2
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.86, 0.94, 0.52)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0.008, 0.012, 0.026, 0.7)
+shadow_size = 20
+shadow_offset = Vector2(0, 8)
+
 [node name="LookdevHUD" type="CanvasLayer"]
 layer = 10
 script = ExtResource("1_hud")
@@ -68,11 +84,11 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="TopLeftCard" type="PanelContainer" parent="HUDRoot"]
-custom_minimum_size = Vector2(408, 0)
+custom_minimum_size = Vector2(424, 0)
 layout_mode = 1
 offset_left = 20.0
 offset_top = 18.0
-offset_right = 428.0
+offset_right = 444.0
 offset_bottom = 18.0
 grow_vertical = 1
 mouse_filter = 0
@@ -89,7 +105,7 @@ theme_override_constants/margin_bottom = 12
 [node name="CardVBox" type="VBoxContainer" parent="HUDRoot/TopLeftCard/CardMargin"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 7
+theme_override_constants/separation = 6
 
 [node name="HeaderRow" type="HBoxContainer" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox"]
 layout_mode = 2
@@ -111,7 +127,7 @@ text = "SOLMARA"
 [node name="SubtitleLabel" type="Label" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox/HeaderRow"]
 layout_mode = 2
 mouse_filter = 2
-text = "•  Avenida del Sol"
+text = "•  Isla Solmara"
 
 [node name="HeaderSpacer" type="Control" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox/HeaderRow"]
 layout_mode = 2
@@ -139,6 +155,45 @@ custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
 mouse_filter = 2
 color = Color(1, 0.52, 0.44, 0.34)
+
+[node name="RegionLabel" type="Label" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox"]
+layout_mode = 2
+mouse_filter = 2
+text = "Bahía Solmara • Avenida del Sol"
+text_overrun_behavior = 3
+
+[node name="FlightRow" type="HBoxContainer" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="AltitudeLabel" type="Label" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox/FlightRow"]
+layout_mode = 2
+mouse_filter = 2
+text = "Wys.: 2 m n.p.m."
+
+[node name="FlySpeedLabel" type="Label" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox/FlightRow"]
+layout_mode = 2
+mouse_filter = 2
+text = "•  Prędkość: 9 m/s"
+
+[node name="FlightSpacer" type="Control" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox/FlightRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="CoordsLabel" type="Label" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox/FlightRow"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+text = "X:0 Z:0"
+
+[node name="MidDivider" type="ColorRect" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.46, 0.64, 0.78, 0.2)
 
 [node name="PerfRow" type="HBoxContainer" parent="HUDRoot/TopLeftCard/CardMargin/CardVBox"]
 layout_mode = 2
@@ -343,6 +398,12 @@ focus_mode = 0
 mouse_filter = 0
 text = "Tab Kamera"
 
+[node name="BtnMap" type="Button" parent="HUDRoot/TopRightDock/SceneBarPanel/SceneMargin/SceneHBox"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 0
+text = "M Mapa"
+
 [node name="BottomHintPanel" type="PanelContainer" parent="HUDRoot"]
 layout_mode = 1
 anchors_preset = 2
@@ -368,4 +429,149 @@ theme_override_constants/margin_bottom = 7
 [node name="HintLabel" type="Label" parent="HUDRoot/BottomHintPanel/HintMargin"]
 layout_mode = 2
 mouse_filter = 2
-text = "PPM/Klik: Kamera • WASD+EQ+Shift: Lot • 1/2/3: Grafika • F1/F2/F3/F4: Czas/Deszcz • F5: GI • Tab: Widok • H: Ukryj HUD • F12: Zrzut"
+text = "M: Mapa wyspy & Teleport • Scroll: Prędkość lotu • Tab: Widoki • 1/2/3: Grafika • F1-F4: Czas/Deszcz • F5: GI • H: HUD • F12: Zrzut"
+
+[node name="IslandMapOverlay" type="Control" parent="HUDRoot"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+
+[node name="MapBackdrop" type="ColorRect" parent="HUDRoot/IslandMapOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0.012, 0.02, 0.042, 0.72)
+
+[node name="MapCenter" type="CenterContainer" parent="HUDRoot/IslandMapOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MapModalPanel" type="PanelContainer" parent="HUDRoot/IslandMapOverlay/MapCenter"]
+layout_mode = 2
+mouse_filter = 0
+theme_override_styles/panel = SubResource("StyleBox_Modal")
+
+[node name="ModalMargin" type="MarginContainer" parent="HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 16
+
+[node name="ModalVBox" type="VBoxContainer" parent="HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="ModalHeader" type="HBoxContainer" parent="HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="MapAccentDot" type="Panel" parent="HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox/ModalHeader"]
+custom_minimum_size = Vector2(9, 9)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_Dot")
+
+[node name="MapTitleLabel" type="Label" parent="HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox/ModalHeader"]
+layout_mode = 2
+mouse_filter = 2
+text = "ISLA SOLMARA"
+
+[node name="MapSubtitleLabel" type="Label" parent="HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox/ModalHeader"]
+layout_mode = 2
+mouse_filter = 2
+text = "•  Mapa wyspy (3.6 × 3.6 km)"
+
+[node name="MapHeaderSpacer" type="Control" parent="HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox/ModalHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="MapCurrentLocLabel" type="Label" parent="HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox/ModalHeader"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+text = "Bahía Solmara • Wys.: 2 m n.p.m."
+
+[node name="BtnCloseMap" type="Button" parent="HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox/ModalHeader"]
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 0
+text = "✕ Zamknij (M)"
+
+[node name="ModalDivider" type="ColorRect" parent="HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.28, 0.84, 0.92, 0.28)
+
+[node name="ModalBody" type="HBoxContainer" parent="HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="MapCanvasFrame" type="PanelContainer" parent="HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox/ModalBody"]
+custom_minimum_size = Vector2(640, 640)
+layout_mode = 2
+mouse_filter = 0
+
+[node name="IslandMapCanvas" type="Control" parent="HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox/ModalBody/MapCanvasFrame"]
+custom_minimum_size = Vector2(640, 640)
+layout_mode = 2
+mouse_filter = 0
+script = ExtResource("2_map_canvas")
+
+[node name="RegionsSidebar" type="VBoxContainer" parent="HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox/ModalBody"]
+custom_minimum_size = Vector2(296, 640)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="SidebarTitleLabel" type="Label" parent="HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox/ModalBody/RegionsSidebar"]
+layout_mode = 2
+mouse_filter = 2
+text = "SZYBKA PODRÓŻ  •  REGIONY"
+
+[node name="SidebarLegendLabel" type="RichTextLabel" parent="HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox/ModalBody/RegionsSidebar"]
+layout_mode = 2
+mouse_filter = 2
+bbcode_enabled = true
+text = "[color=#ff7a66]●[/color] Miasta   [color=#4deba8]●[/color] Wioski   [color=#fcc74c]●[/color] Szczyty   [color=#42e0f2]●[/color] Wybrzeże"
+fit_content = true
+scroll_active = false
+
+[node name="RegionsScroll" type="ScrollContainer" parent="HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox/ModalBody/RegionsSidebar"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 0
+horizontal_scroll_mode = 0
+
+[node name="RegionsListVBox" type="VBoxContainer" parent="HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox/ModalBody/RegionsSidebar/RegionsScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="SidebarHintLabel" type="Label" parent="HUDRoot/IslandMapOverlay/MapCenter/MapModalPanel/ModalMargin/ModalVBox/ModalBody/RegionsSidebar"]
+layout_mode = 2
+mouse_filter = 2
+text = "Kliknij pinezkę, listę lub dowolny punkt na mapie, aby natychmiast przenieść kamerę."
+autowrap_mode = 2

@@ -15,6 +15,8 @@ const OCEAN_Y := -1.10
 const SIDEWALK_Y := 0.16
 const ROAD_Y := 0.0
 
+@export var island_mode: bool = true
+
 var _built: bool = false
 var _tex_cache: Dictionary = {}
 var _shader_cache: Dictionary = {}
@@ -581,8 +583,10 @@ func _build_ground_and_road() -> void:
 	else:
 		asphalt_mat = _make_std_pbr(Color(0.16, 0.17, 0.19), 0.35)
 
-	# Extended Avenida del Sol Roadbed (X=-6..+6, Y=0.0, Z=-240..+240 — never ends abruptly!)
-	_add_plane_mesh(group, Vector2(12.2, 480.0), 12, 96, Vector3(0.0, ROAD_Y, 0.0), asphalt_mat, "AvenidaDelSolAsphalt", false)
+	# In island_mode, Avenida del Sol spans Z = -96..+96 and joins IslandTerrain + RoadNetwork seamlessly!
+	var road_len := 192.0 if island_mode else 480.0
+	var road_subdiv_z := 40 if island_mode else 96
+	_add_plane_mesh(group, Vector2(12.2, road_len), 12, road_subdiv_z, Vector3(0.0, ROAD_Y, 0.0), asphalt_mat, "AvenidaDelSolAsphalt", false)
 
 	var sidewalk_mat: Material
 	var ssh := _load_shader("wet_sidewalk.gdshader")
@@ -600,17 +604,19 @@ func _build_ground_and_road() -> void:
 	else:
 		sidewalk_mat = _make_std_pbr(Color(0.75, 0.72, 0.67), 0.65)
 
-	# West Sidewalk & East Promenade Paseo Coral extended to Z=-240..+240
-	_add_box_mesh(group, Vector3(5.6, 0.36, 480.0), Vector3(-8.8, SIDEWALK_Y - 0.18, 0.0), sidewalk_mat, "WestSidewalk", false)
-	_add_box_mesh(group, Vector3(6.6, 0.36, 480.0), Vector3(9.3, SIDEWALK_Y - 0.18, 0.0), sidewalk_mat, "EastPromenade", false)
+	_add_box_mesh(group, Vector3(5.6, 0.36, road_len), Vector3(-8.8, SIDEWALK_Y - 0.18, 0.0), sidewalk_mat, "WestSidewalk", false)
+	_add_box_mesh(group, Vector3(6.6, 0.36, road_len), Vector3(9.3, SIDEWALK_Y - 0.18, 0.0), sidewalk_mat, "EastPromenade", false)
 
 	# Carved Coastal Limestone Curbs
 	var curb_mat: Material = _mat_cache["mat_seawall_stone"]
-	_add_box_mesh(group, Vector3(0.24, 0.19, 480.0), Vector3(-6.05, 0.085, 0.0), curb_mat, "WestCurb", false)
-	_add_box_mesh(group, Vector3(0.24, 0.19, 480.0), Vector3(6.05, 0.085, 0.0), curb_mat, "EastCurb", false)
+	_add_box_mesh(group, Vector3(0.24, 0.19, road_len), Vector3(-6.05, 0.085, 0.0), curb_mat, "WestCurb", false)
+	_add_box_mesh(group, Vector3(0.24, 0.19, road_len), Vector3(6.05, 0.085, 0.0), curb_mat, "EastCurb", false)
 
-	# Extended West Coastal Metropolis Ground Deck (Z=-340..+340, X=-240..-11.5)
-	_add_box_mesh(group, Vector3(230.0, 0.30, 680.0), Vector3(-126.5, SIDEWALK_Y - 0.16, 0.0), sidewalk_mat, "WestCityGround", false)
+	# West backing concrete apron (trimmed strictly to X=-46..-11.5 in island_mode so Distrito Central streets sit cleanly behind!)
+	if island_mode:
+		_add_box_mesh(group, Vector3(35.0, 0.30, 192.0), Vector3(-29.0, SIDEWALK_Y - 0.16, 0.0), sidewalk_mat, "WestCityGround", false)
+	else:
+		_add_box_mesh(group, Vector3(230.0, 0.30, 680.0), Vector3(-126.5, SIDEWALK_Y - 0.16, 0.0), sidewalk_mat, "WestCityGround", false)
 
 	# Manhole Covers & Storm Drains (culled cleanly at 55–65m, no shadow casting!)
 	for zm: float in [-42.0, -20.0, -2.0, 16.0, 36.0, 56.0]:
@@ -655,6 +661,9 @@ func _beach_height(x: float, z: float) -> float:
 
 
 func _build_beach_and_ocean() -> void:
+	if island_mode:
+		# IslandTerrain owns the seamless 3.6km beach sand & 360-degree ocean in full island mode
+		return
 	var group := Node3D.new()
 	group.name = "BeachAndOcean"
 	add_child(group)
@@ -850,38 +859,38 @@ func _build_architecture_and_skyline() -> void:
 		_add_box_mesh(group, Vector3(0.6, 8.2, 4.4), Vector3(-21.5, SIDEWALK_Y + 4.1, za), _mat_cache["mat_stucco_terracotta"], "AlleyBackWall", false)
 		_add_box_mesh(group, Vector3(0.18, 2.8, 3.6), Vector3(-20.9, SIDEWALK_Y + 1.4, za), _mat_cache["mat_iron_dark"], "AlleyGate", false)
 
-	# --- CONTINUATION BOULEVARD BLOCKS (shadow casting off beyond hero |Z|>75 for high FPS!) ---
+	# --- CONTINUATION BOULEVARD BLOCKS (only immediate hero edges in island_mode so highway & Distrito Central connect cleanly!) ---
 	_spawn_glb(group, "cafe_palma.glb", Vector3(-11.5, SIDEWALK_Y, -75.5), 0.0, Vector3.ONE, {}, 0.0, false)
-	_spawn_glb(group, "hotel_solmara.glb", Vector3(-11.5, SIDEWALK_Y, -101.0), 0.0, Vector3.ONE, {}, 0.0, false)
-	_spawn_glb(group, "casa_coral.glb", Vector3(-11.5, SIDEWALK_Y, -126.0), 0.0, Vector3.ONE, _skyline_overrides, 0.0, false)
 	_spawn_glb(group, "club_brisa.glb", Vector3(-11.5, SIDEWALK_Y, 66.5), 0.0, Vector3.ONE, {}, 0.0, false)
-	_spawn_glb(group, "hotel_solmara.glb", Vector3(-11.5, SIDEWALK_Y, 91.5), 0.0, Vector3.ONE, {}, 0.0, false)
-	_spawn_glb(group, "casa_coral.glb", Vector3(-11.5, SIDEWALK_Y, 116.0), 0.0, Vector3.ONE, _skyline_overrides, 0.0, false)
+	if not island_mode:
+		_spawn_glb(group, "hotel_solmara.glb", Vector3(-11.5, SIDEWALK_Y, -101.0), 0.0, Vector3.ONE, {}, 0.0, false)
+		_spawn_glb(group, "casa_coral.glb", Vector3(-11.5, SIDEWALK_Y, -126.0), 0.0, Vector3.ONE, _skyline_overrides, 0.0, false)
+		_spawn_glb(group, "hotel_solmara.glb", Vector3(-11.5, SIDEWALK_Y, 91.5), 0.0, Vector3.ONE, {}, 0.0, false)
+		_spawn_glb(group, "casa_coral.glb", Vector3(-11.5, SIDEWALK_Y, 116.0), 0.0, Vector3.ONE, _skyline_overrides, 0.0, false)
 
-	# --- MUTED COASTAL METROPOLIS SKYLINE TOWERS (recedes naturally behind hero foreground!) ---
-	var skyline_specs := [
-		["skyline_tower_a.glb", Vector3(-52.0, 0.0, -98.0), 0.0, Vector3(1.12, 1.24, 1.12)],
-		["skyline_tower_b.glb", Vector3(-64.0, 0.0, -64.0), 90.0, Vector3(1.08, 1.04, 1.05)],
-		["skyline_tower_a.glb", Vector3(-50.0, 0.0, -34.0), 0.0, Vector3(1.02, 1.12, 1.02)],
-		["skyline_tower_b.glb", Vector3(-78.0, 0.0, -14.0), 0.0, Vector3(1.22, 1.30, 1.18)],
-		["skyline_tower_a.glb", Vector3(-56.0, 0.0, 12.0), 90.0, Vector3(0.98, 1.08, 0.98)],
-		["skyline_tower_b.glb", Vector3(-52.0, 0.0, 40.0), 0.0, Vector3(1.05, 0.98, 1.05)],
-		["skyline_tower_a.glb", Vector3(-76.0, 0.0, 58.0), 0.0, Vector3(1.20, 1.34, 1.20)],
-		["skyline_tower_b.glb", Vector3(-58.0, 0.0, 86.0), 90.0, Vector3(1.12, 1.12, 1.08)],
-		["skyline_tower_a.glb", Vector3(-88.0, 0.0, -52.0), 0.0, Vector3(1.28, 1.42, 1.24)],
-		["skyline_tower_a.glb", Vector3(-68.0, 0.0, 122.0), 0.0, Vector3(1.16, 1.20, 1.16)],
-		# --- FAR NORTH & SOUTH BOULEVARD VISTA CLOSURE (curving coastal city skyline!) ---
-		["skyline_tower_b.glb", Vector3(-18.0, 0.0, -162.0), 14.0, Vector3(1.15, 0.88, 1.15)],
-		["skyline_tower_a.glb", Vector3(-2.0, 0.0, -186.0), -12.0, Vector3(1.10, 1.05, 1.10)],
-		["skyline_tower_b.glb", Vector3(16.0, 0.0, -206.0), 25.0, Vector3(1.20, 0.72, 1.15)],
-		["skyline_tower_a.glb", Vector3(-34.0, 0.0, -198.0), 0.0, Vector3(1.25, 1.28, 1.25)],
-		["skyline_tower_b.glb", Vector3(-16.0, 0.0, 162.0), -14.0, Vector3(1.15, 0.86, 1.15)],
-		["skyline_tower_a.glb", Vector3(2.0, 0.0, 188.0), 12.0, Vector3(1.10, 1.02, 1.10)],
-		["skyline_tower_b.glb", Vector3(18.0, 0.0, 208.0), -22.0, Vector3(1.18, 0.70, 1.12)],
-		["skyline_tower_a.glb", Vector3(-34.0, 0.0, 198.0), 0.0, Vector3(1.22, 1.24, 1.22)],
-	]
-	for spec in skyline_specs:
-		_spawn_glb(group, spec[0], spec[1], spec[2], spec[3], _skyline_overrides, 0.0, false)
+		# Standalone Stage 2 skyline & boulevard vista caps (replaced by real Distrito Central & mountains in island_mode!)
+		var skyline_specs := [
+			["skyline_tower_a.glb", Vector3(-52.0, 0.0, -98.0), 0.0, Vector3(1.12, 1.24, 1.12)],
+			["skyline_tower_b.glb", Vector3(-64.0, 0.0, -64.0), 90.0, Vector3(1.08, 1.04, 1.05)],
+			["skyline_tower_a.glb", Vector3(-50.0, 0.0, -34.0), 0.0, Vector3(1.02, 1.12, 1.02)],
+			["skyline_tower_b.glb", Vector3(-78.0, 0.0, -14.0), 0.0, Vector3(1.22, 1.30, 1.18)],
+			["skyline_tower_a.glb", Vector3(-56.0, 0.0, 12.0), 90.0, Vector3(0.98, 1.08, 0.98)],
+			["skyline_tower_b.glb", Vector3(-52.0, 0.0, 40.0), 0.0, Vector3(1.05, 0.98, 1.05)],
+			["skyline_tower_a.glb", Vector3(-76.0, 0.0, 58.0), 0.0, Vector3(1.20, 1.34, 1.20)],
+			["skyline_tower_b.glb", Vector3(-58.0, 0.0, 86.0), 90.0, Vector3(1.12, 1.12, 1.08)],
+			["skyline_tower_a.glb", Vector3(-88.0, 0.0, -52.0), 0.0, Vector3(1.28, 1.42, 1.24)],
+			["skyline_tower_a.glb", Vector3(-68.0, 0.0, 122.0), 0.0, Vector3(1.16, 1.20, 1.16)],
+			["skyline_tower_b.glb", Vector3(-18.0, 0.0, -162.0), 14.0, Vector3(1.15, 0.88, 1.15)],
+			["skyline_tower_a.glb", Vector3(-2.0, 0.0, -186.0), -12.0, Vector3(1.10, 1.05, 1.10)],
+			["skyline_tower_b.glb", Vector3(16.0, 0.0, -206.0), 25.0, Vector3(1.20, 0.72, 1.15)],
+			["skyline_tower_a.glb", Vector3(-34.0, 0.0, -198.0), 0.0, Vector3(1.25, 1.28, 1.25)],
+			["skyline_tower_b.glb", Vector3(-16.0, 0.0, 162.0), -14.0, Vector3(1.15, 0.86, 1.15)],
+			["skyline_tower_a.glb", Vector3(2.0, 0.0, 188.0), 12.0, Vector3(1.10, 1.02, 1.10)],
+			["skyline_tower_b.glb", Vector3(18.0, 0.0, 208.0), -22.0, Vector3(1.18, 0.70, 1.12)],
+			["skyline_tower_a.glb", Vector3(-34.0, 0.0, 198.0), 0.0, Vector3(1.22, 1.24, 1.22)],
+		]
+		for spec in skyline_specs:
+			_spawn_glb(group, spec[0], spec[1], spec[2], spec[3], _skyline_overrides, 0.0, false)
 
 
 # ============================================================================
@@ -907,6 +916,8 @@ func _build_seawall_and_promenade() -> void:
 		111.0, 119.0, 127.0, 135.0, 143.0, 151.0, 159.0,
 	]
 	for zs: float in seg_centers:
+		if island_mode and absf(zs) > 95.0:
+			continue
 		var cast_sh := absf(zs) < 75.0
 		_spawn_glb(group, "seawall_segment.glb", Vector3(12.5, 0.0, zs), 0.0, Vector3.ONE, seawall_ov, 0.0, cast_sh)
 	# Exact 6m filler seawall bay between Z=+23 and South Stairs (+29)

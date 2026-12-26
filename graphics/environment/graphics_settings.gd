@@ -121,7 +121,7 @@ func apply_preset(preset: Preset) -> void:
 			RenderingServer.environment_set_volumetric_fog_volume_size(48, 48)
 			RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_LOW, true, 0.5, 2, 50.0, 200.0)
 			if sun_valid:
-				_sun_light.directional_shadow_max_distance = 120.0
+				_sun_light.directional_shadow_max_distance = 160.0
 			if ctrl_valid and _env_controller.has_method("set_rain_quality_scale"):
 				_env_controller.call("set_rain_quality_scale", 0.55)
 			if env != null:
@@ -129,9 +129,10 @@ func apply_preset(preset: Preset) -> void:
 				env.ssr_enabled = false
 				env.ssao_enabled = true
 				env.ssil_enabled = false
+				env.fog_enabled = true
 				env.volumetric_fog_enabled = true
 				env.volumetric_fog_detail_spread = 2.2
-				env.volumetric_fog_length = 120.0
+				env.volumetric_fog_length = 160.0
 				env.volumetric_fog_temporal_reprojection_enabled = true
 				env.glow_enabled = true
 			for vgi in _voxel_gi_nodes:
@@ -153,7 +154,7 @@ func apply_preset(preset: Preset) -> void:
 			RenderingServer.environment_set_sdfgi_ray_count(RenderingServer.ENV_SDFGI_RAY_COUNT_16)
 			RenderingServer.environment_set_sdfgi_frames_to_converge(RenderingServer.ENV_SDFGI_CONVERGE_IN_5_FRAMES)
 			if sun_valid:
-				_sun_light.directional_shadow_max_distance = 180.0
+				_sun_light.directional_shadow_max_distance = 240.0
 			if ctrl_valid and _env_controller.has_method("set_rain_quality_scale"):
 				_env_controller.call("set_rain_quality_scale", 0.85)
 			if env != null:
@@ -164,9 +165,10 @@ func apply_preset(preset: Preset) -> void:
 				env.ssr_max_steps = 64
 				env.ssao_enabled = true
 				env.ssil_enabled = false
+				env.fog_enabled = true
 				env.volumetric_fog_enabled = true
 				env.volumetric_fog_detail_spread = 1.5
-				env.volumetric_fog_length = 180.0
+				env.volumetric_fog_length = 280.0
 				env.volumetric_fog_temporal_reprojection_enabled = true
 				env.glow_enabled = true
 			for vgi in _voxel_gi_nodes:
@@ -189,7 +191,7 @@ func apply_preset(preset: Preset) -> void:
 			RenderingServer.environment_set_sdfgi_ray_count(RenderingServer.ENV_SDFGI_RAY_COUNT_32)
 			RenderingServer.environment_set_sdfgi_frames_to_converge(RenderingServer.ENV_SDFGI_CONVERGE_IN_5_FRAMES)
 			if sun_valid:
-				_sun_light.directional_shadow_max_distance = 220.0
+				_sun_light.directional_shadow_max_distance = 300.0
 			if ctrl_valid and _env_controller.has_method("set_rain_quality_scale"):
 				_env_controller.call("set_rain_quality_scale", 1.0)
 			if env != null:
@@ -200,9 +202,10 @@ func apply_preset(preset: Preset) -> void:
 				env.ssr_max_steps = 128
 				env.ssao_enabled = true
 				env.ssil_enabled = true
+				env.fog_enabled = true
 				env.volumetric_fog_enabled = true
 				env.volumetric_fog_detail_spread = 1.0
-				env.volumetric_fog_length = 220.0
+				env.volumetric_fog_length = 340.0
 				env.volumetric_fog_temporal_reprojection_enabled = true
 				env.glow_enabled = true
 			for vgi in _voxel_gi_nodes:

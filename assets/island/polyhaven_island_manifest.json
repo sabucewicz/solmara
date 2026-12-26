@@ -1,0 +1,200 @@
+{
+  "textures": [
+    {
+      "id": "cliff_side",
+      "name": "Cliff Side",
+      "authors": "James Ray Cock, Jenelle van Heerden, Dario Barresi",
+      "url": "https://polyhaven.com/a/cliff_side",
+      "license": "CC0 1.0",
+      "resolution": "2k",
+      "usage": "Wulkaniczne klify nadmorskie i ściany górskie Sierra de Oro",
+      "local_dir": "assets/textures/cliff_side",
+      "files": {
+        "diff": "assets/textures/cliff_side/diff.jpg",
+        "nor_gl": "assets/textures/cliff_side/nor_gl.png",
+        "rough": "assets/textures/cliff_side/rough.jpg",
+        "ao": "assets/textures/cliff_side/ao.jpg"
+      }
+    },
+    {
+      "id": "aerial_grass_rock",
+      "name": "Aerial Grass Rock",
+      "authors": "Rob Tuytel",
+      "url": "https://polyhaven.com/a/aerial_grass_rock",
+      "license": "CC0 1.0",
+      "resolution": "2k",
+      "usage": "Bujne tropikalne zbocza górskie, doliny Valle Verde i wyżyny",
+      "local_dir": "assets/textures/aerial_grass_rock",
+      "files": {
+        "diff": "assets/textures/aerial_grass_rock/diff.jpg",
+        "nor_gl": "assets/textures/aerial_grass_rock/nor_gl.png",
+        "rough": "assets/textures/aerial_grass_rock/rough.jpg",
+        "ao": "assets/textures/aerial_grass_rock/ao.jpg"
+      }
+    },
+    {
+      "id": "gravel_road",
+      "name": "Gravel Road",
+      "authors": "Amal Kumar",
+      "url": "https://polyhaven.com/a/gravel_road",
+      "license": "CC0 1.0",
+      "resolution": "2k",
+      "usage": "Wiejskie drogi szutrowe, szlak na Pico Solmara i uliczki wiosek",
+      "local_dir": "assets/textures/gravel_road",
+      "files": {
+        "diff": "assets/textures/gravel_road/diff.jpg",
+        "nor_gl": "assets/textures/gravel_road/nor_gl.png",
+        "rough": "assets/textures/gravel_road/rough.jpg",
+        "ao": "assets/textures/gravel_road/ao.jpg"
+      }
+    },
+    {
+      "id": "clay_roof_tiles_02",
+      "name": "Clay Roof Tiles 02",
+      "authors": "Amal Kumar",
+      "url": "https://polyhaven.com/a/clay_roof_tiles_02",
+      "license": "CC0 1.0",
+      "resolution": "2k",
+      "usage": "Terakotowe dachówki domów w Pueblo Vista i wioskach nadmorskich",
+      "local_dir": "assets/textures/clay_roof_tiles_02",
+      "files": {
+        "diff": "assets/textures/clay_roof_tiles_02/diff.jpg",
+        "nor_gl": "assets/textures/clay_roof_tiles_02/nor_gl.png",
+        "rough": "assets/textures/clay_roof_tiles_02/rough.jpg",
+        "ao": "assets/textures/clay_roof_tiles_02/ao.jpg"
+      }
+    },
+    {
+      "id": "corrugated_iron_02",
+      "name": "Corrugated Iron 02",
+      "authors": "Jenelle van Heerden, Sergej Majboroda",
+      "url": "https://polyhaven.com/a/corrugated_iron_02",
+      "license": "CC0 1.0",
+      "resolution": "2k",
+      "usage": "Kontenery morskie i magazyny portowe w Puerto Calma",
+      "local_dir": "assets/textures/corrugated_iron_02",
+      "files": {
+        "diff": "assets/textures/corrugated_iron_02/diff.jpg",
+        "nor_gl": "assets/textures/corrugated_iron_02/nor_gl.png",
+        "rough": "assets/textures/corrugated_iron_02/rough.jpg",
+        "ao": "assets/textures/corrugated_iron_02/ao.jpg"
+      }
+    },
+    {
+      "id": "cobblestone_pavement",
+      "name": "Cobblestone Pavement",
+      "authors": "Charlotte Baglioni",
+      "url": "https://polyhaven.com/a/cobblestone_pavement",
+      "license": "CC0 1.0",
+      "resolution": "2k",
+      "usage": "Kamienny bruk placu i uliczek górskiej wioski Pueblo Vista",
+      "local_dir": "assets/textures/cobblestone_pavement",
+      "files": {
+        "diff": "assets/textures/cobblestone_pavement/diff.jpg",
+        "nor_gl": "assets/textures/cobblestone_pavement/nor_gl.png",
+        "rough": "assets/textures/cobblestone_pavement/rough.jpg",
+        "ao": "assets/textures/cobblestone_pavement/ao.jpg"
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "island_tree_01",
+      "name": "Island Tree 01",
+      "authors": "Rob Tuytel, Rico Cilliers",
+      "url": "https://polyhaven.com/a/island_tree_01",
+      "license": "CC0 1.0",
+      "resolution": "1k",
+      "usage": "Tropikalne drzewa leśne wyspy Isla Solmara (lasy i zbocza)",
+      "gltf_path": "assets/models/polyhaven/island_tree_01/island_tree_01_1k.gltf",
+      "local_dir": "assets/models/polyhaven/island_tree_01",
+      "include_count": 10
+    },
+    {
+      "id": "island_tree_02",
+      "name": "Island Tree 02",
+      "authors": "Rob Tuytel, Rico Cilliers",
+      "url": "https://polyhaven.com/a/island_tree_02",
+      "license": "CC0 1.0",
+      "resolution": "1k",
+      "usage": "Tropikalne drzewa wyspiarskie w dolinach i nad zatokami",
+      "gltf_path": "assets/models/polyhaven/island_tree_02/island_tree_02_1k.gltf",
+      "local_dir": "assets/models/polyhaven/island_tree_02",
+      "include_count": 10
+    },
+    {
+      "id": "tree_small_02",
+      "name": "Tree Small 02",
+      "authors": "Rico Cilliers",
+      "url": "https://polyhaven.com/a/tree_small_02",
+      "license": "CC0 1.0",
+      "resolution": "1k",
+      "usage": "Mniejsze drzewa i zarośla przy drogach i wioskach",
+      "gltf_path": "assets/models/polyhaven/tree_small_02/tree_small_02_1k.gltf",
+      "local_dir": "assets/models/polyhaven/tree_small_02",
+      "include_count": 10
+    },
+    {
+      "id": "pine_tree_01",
+      "name": "Pine Tree 01",
+      "authors": "Rob Tuytel, Rico Cilliers",
+      "url": "https://polyhaven.com/a/pine_tree_01",
+      "license": "CC0 1.0",
+      "resolution": "1k",
+      "usage": "Sosny górskie na wyższych partiach Sierra de Oro",
+      "gltf_path": "assets/models/polyhaven/pine_tree_01/pine_tree_01_1k.gltf",
+      "local_dir": "assets/models/polyhaven/pine_tree_01",
+      "include_count": 13
+    },
+    {
+      "id": "wooden_barrels_01",
+      "name": "Wooden Barrels 01",
+      "authors": "James Ray Cock",
+      "url": "https://polyhaven.com/a/wooden_barrels_01",
+      "license": "CC0 1.0",
+      "resolution": "1k",
+      "usage": "Drewniane beczki na nabrzeżach portowych i w wiosce rybackiej",
+      "gltf_path": "assets/models/polyhaven/wooden_barrels_01/wooden_barrels_01_1k.gltf",
+      "local_dir": "assets/models/polyhaven/wooden_barrels_01",
+      "include_count": 10
+    },
+    {
+      "id": "wooden_crate_01",
+      "name": "Wooden Crate 01",
+      "authors": "James Ray Cock",
+      "url": "https://polyhaven.com/a/wooden_crate_01",
+      "license": "CC0 1.0",
+      "resolution": "1k",
+      "usage": "Drewniane skrzynie ładunkowe w Puerto Calma i Puerto Norte",
+      "gltf_path": "assets/models/polyhaven/wooden_crate_01/wooden_crate_01_1k.gltf",
+      "local_dir": "assets/models/polyhaven/wooden_crate_01",
+      "include_count": 4
+    },
+    {
+      "id": "concrete_road_barrier",
+      "name": "Concrete Road Barrier",
+      "authors": "Amal Kumar",
+      "url": "https://polyhaven.com/a/concrete_road_barrier",
+      "license": "CC0 1.0",
+      "resolution": "1k",
+      "usage": "Betonowe bariery drogowe na estakadach, porcie i serpentynach",
+      "gltf_path": "assets/models/polyhaven/concrete_road_barrier/concrete_road_barrier_1k.gltf",
+      "local_dir": "assets/models/polyhaven/concrete_road_barrier",
+      "include_count": 4
+    },
+    {
+      "id": "modular_electricity_poles",
+      "name": "Modular Electricity Poles",
+      "authors": "James Ray Cock",
+      "url": "https://polyhaven.com/a/modular_electricity_poles",
+      "license": "CC0 1.0",
+      "resolution": "1k",
+      "usage": "Drewniane i betonowe słupy energetyczne wzdłuż dróg pozamiejskich",
+      "gltf_path": "assets/models/polyhaven/modular_electricity_poles/modular_electricity_poles_1k.gltf",
+      "local_dir": "assets/models/polyhaven/modular_electricity_poles",
+      "include_count": 7
+    }
+  ],
+  "skipped_models": [],
+  "texture_errors": []
+}

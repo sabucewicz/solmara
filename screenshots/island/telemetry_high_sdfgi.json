@@ -1,0 +1,50 @@
+{
+	"api_version": "1.4.357",
+	"benchmarks": [],
+	"gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+	"shots": [
+		{
+			"draw_calls": 905,
+			"file": "C:/Users/stana/Projects/gta_preview/screenshots/island/mirador_sunset_high_sdfgi.png",
+			"fps": 80.0,
+			"fps_1pct_low": 95.6,
+			"fps_avg": 108.4,
+			"fps_min": 95.6,
+			"frame_ms": 86.96,
+			"frame_ms_avg": 9.22,
+			"gi_mode": "SDFGI",
+			"gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+			"image_size": "1920x1080",
+			"preset": "Wysokie",
+			"primitives": 948750,
+			"resolution": "1920x1080",
+			"saved_ok": true,
+			"shot": "mirador_sunset",
+			"vram_buffers_mb": 337.4,
+			"vram_textures_mb": 1535.2,
+			"vram_total_mb": 1943.7
+		},
+		{
+			"draw_calls": 533,
+			"file": "C:/Users/stana/Projects/gta_preview/screenshots/island/pueblo_vista_high_sdfgi.png",
+			"fps": 91.0,
+			"fps_1pct_low": 88.8,
+			"fps_avg": 92.4,
+			"fps_min": 88.8,
+			"frame_ms": 12.32,
+			"frame_ms_avg": 10.82,
+			"gi_mode": "SDFGI",
+			"gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+			"image_size": "1920x1080",
+			"preset": "Wysokie",
+			"primitives": 807243,
+			"resolution": "1920x1080",
+			"saved_ok": true,
+			"shot": "pueblo_vista",
+			"vram_buffers_mb": 337.4,
+			"vram_textures_mb": 1535.2,
+			"vram_total_mb": 1943.7
+		}
+	],
+	"vendor": "NVIDIA"
+}

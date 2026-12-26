@@ -1,14 +1,17 @@
 class_name AmbientAudioController
 extends Node
-## Spatial and weather-reactive ambient soundscape controller for Solmara.
-## Manages 3 seamlessly looping original stereo WAV beds:
-##  - Ocean waves (louder near beach X > 6, softer near hotel X < -6)
+## Open-world spatial, altitude, and weather-reactive ambient soundscape controller
+## for Isla Solmara (3.6 km x 3.6 km).
+## Manages 4 seamlessly looping original stereo WAV beds:
+##  - Ocean waves (warm around any low coastal beach/harbor/cove, fades into the distance in mountains > 45m)
 ##  - Tropical rain (smoothly fades from -60 dB dry to -7 dB heavy downpour)
-##  - Night coastal hum (warms up gently as night_factor rises)
+##  - Night coastal hum (warms gently as night_factor rises, softens on high mountain peaks)
+##  - Mountain breeze (swells softly above 45m elevation across Sierra de Oro ridges & peaks)
 
 const OCEAN_WAV_PATH := "res://audio/sfx/ocean_waves_loop.wav"
 const RAIN_WAV_PATH := "res://audio/sfx/tropical_rain_loop.wav"
 const NIGHT_WAV_PATH := "res://audio/sfx/night_city_hum_loop.wav"
+const MOUNTAIN_BREEZE_WAV_PATH := "res://audio/sfx/mountain_breeze_loop.wav"
 
 const SILENT_DB := -60.0
 const RAIN_MAX_DB := -7.0
@@ -16,16 +19,19 @@ const RAIN_MAX_DB := -7.0
 @export var ocean_stream_path: String = OCEAN_WAV_PATH
 @export var rain_stream_path: String = RAIN_WAV_PATH
 @export var night_stream_path: String = NIGHT_WAV_PATH
+@export var mountain_breeze_stream_path: String = MOUNTAIN_BREEZE_WAV_PATH
 @export var audio_bus: StringName = &"Master"
 @export_range(0.5, 12.0, 0.1) var volume_smoothing: float = 3.5
 
 var ocean_player: AudioStreamPlayer = null
 var rain_player: AudioStreamPlayer = null
 var night_player: AudioStreamPlayer = null
+var mountain_breeze_player: AudioStreamPlayer = null
 
-var _target_ocean_db: float = -18.0
+var _target_ocean_db: float = -16.0
 var _target_rain_db: float = SILENT_DB
 var _target_night_db: float = -30.0
+var _target_mountain_db: float = SILENT_DB
 
 var _is_muted: bool = false
 var _audio_active: bool = false
@@ -33,6 +39,8 @@ var _initialized: bool = false
 var _last_camera_pos: Vector3 = Vector3.ZERO
 var _last_rain_intensity: float = 0.0
 var _last_night_factor: float = 0.35
+var _last_altitude: float = 0.0
+var _last_coast_distance: float = -1.0
 
 
 func _ready() -> void:
@@ -41,6 +49,7 @@ func _ready() -> void:
 	ocean_player = _setup_loop_player("OceanPlayer", ocean_stream_path, _target_ocean_db)
 	rain_player = _setup_loop_player("RainPlayer", rain_stream_path, _target_rain_db)
 	night_player = _setup_loop_player("NightHumPlayer", night_stream_path, _target_night_db)
+	mountain_breeze_player = _setup_loop_player("MountainBreezePlayer", mountain_breeze_stream_path, _target_mountain_db)
 
 	_initialized = true
 	if _audio_active and not _is_muted:
@@ -66,27 +75,88 @@ func _process(delta: float) -> void:
 		var goal_night := SILENT_DB if effective_mute else _target_night_db
 		night_player.volume_db = lerpf(night_player.volume_db, goal_night, step)
 
+	if mountain_breeze_player != null:
+		var goal_mtn := SILENT_DB if effective_mute else _target_mountain_db
+		mountain_breeze_player.volume_db = lerpf(mountain_breeze_player.volume_db, goal_mtn, step)
 
-func update_ambience(camera_pos: Vector3, rain_intensity: float, night_factor: float) -> void:
+
+func update_ambience(
+	camera_pos: Vector3,
+	rain_intensity: float,
+	night_factor: float,
+	altitude_above_sea: float = -999.0,
+	coast_distance: float = -1.0
+) -> void:
 	_last_camera_pos = camera_pos
 	var rain := clampf(rain_intensity, 0.0, 1.0)
 	var night := clampf(night_factor, 0.0, 1.0)
+	var alt := altitude_above_sea if altitude_above_sea > -900.0 else camera_pos.y
 	_last_rain_intensity = rain
 	_last_night_factor = night
+	_last_altitude = alt
+	_last_coast_distance = coast_distance
 
-	# 1. Ocean surf: rises smoothly approaching the beach (X > 6.0), softens near hotel (X < -6.0)
-	var beach_t := clampf((camera_pos.x + 10.0) / 24.0, 0.0, 1.0)
-	var beach_smooth := beach_t * beach_t * (3.0 - 2.0 * beach_t)
-	var ocean_db := lerpf(-25.0, -8.5, beach_smooth)
+	# ------------------------------------------------------------------
+	# 1. Ocean surf: island-wide coastal elevation + optional coast_distance
+	# ------------------------------------------------------------------
+	var ocean_db: float
+	if coast_distance >= 0.0:
+		# Explicit shoreline proximity across the 3.6 km island
+		var horiz_t := clampf(1.0 - (coast_distance / 420.0), 0.0, 1.0)
+		var horiz_curve := pow(horiz_t, 1.35)
+		var base_surf := lerpf(-34.0, -8.8, horiz_curve)
 
-	# Gentle attenuation when camera climbs high above the boulevard
-	var altitude_t := clampf((camera_pos.y - 18.0) / 45.0, 0.0, 1.0)
-	ocean_db -= altitude_t * 7.5
+		# Smooth elevation rolloff: warm below 14m, fading naturally above 45m in the mountains
+		var mid_climb := _smoothstep_range(14.0, 45.0, alt)
+		var mtn_fade := _smoothstep_range(45.0, 220.0, alt)
+		ocean_db = base_surf - mid_climb * 10.0 - mtn_fade * 24.0
+	else:
+		# Elevation-driven coastal response everywhere around Isla Solmara:
+		# Low coastal areas (alt < 14m: beaches, harbors, lagoons, coves) play warm surf;
+		# climbing into Sierra de Oro (> 45m) fades surf naturally into the distance.
+		var low_coast_db: float
+		if alt <= 14.0:
+			var shore_t := clampf((14.0 - maxf(alt, 0.0)) / 14.0, 0.0, 1.0)
+			low_coast_db = lerpf(-14.5, -9.2, shore_t * shore_t * (3.0 - 2.0 * shore_t))
+		elif alt <= 45.0:
+			var climb_t := _smoothstep_range(14.0, 45.0, alt)
+			low_coast_db = lerpf(-14.5, -28.5, climb_t)
+		else:
+			var mtn_t := _smoothstep_range(45.0, 260.0, alt)
+			low_coast_db = lerpf(-28.5, -54.0, mtn_t)
+
+		# Preserve subtle boulevard-to-beach shoreline gradient along Avenida del Sol (|X| < 35, |Z| < 95)
+		var avenida_blend := (1.0 - _smoothstep_range(22.0, 42.0, absf(camera_pos.x))) * (
+			1.0 - _smoothstep_range(75.0, 115.0, absf(camera_pos.z))
+		) * (1.0 - _smoothstep_range(12.0, 22.0, alt))
+		if avenida_blend > 0.001:
+			var beach_t := clampf((camera_pos.x + 10.0) / 24.0, 0.0, 1.0)
+			var beach_smooth := beach_t * beach_t * (3.0 - 2.0 * beach_t)
+			var avenida_db := lerpf(-22.5, -8.5, beach_smooth)
+			ocean_db = lerpf(low_coast_db, avenida_db, avenida_blend)
+		else:
+			ocean_db = low_coast_db
+
 	# Subtle ducking during heavy downpour to preserve headroom
 	ocean_db -= rain * 2.0
 	_target_ocean_db = clampf(ocean_db, SILENT_DB, -6.0)
 
-	# 2. Tropical rain: -60 dB dry -> -7 dB heavy tropical downpour (perceptual curve)
+	# ------------------------------------------------------------------
+	# 2. Mountain breeze & high-altitude air (swells softly above 45m)
+	# ------------------------------------------------------------------
+	if alt <= 22.0:
+		_target_mountain_db = SILENT_DB
+	elif alt <= 45.0:
+		var pre_mtn := _smoothstep_range(22.0, 45.0, alt)
+		_target_mountain_db = lerpf(SILENT_DB, -29.0, pre_mtn)
+	else:
+		var high_mtn := _smoothstep_range(45.0, 240.0, alt)
+		_target_mountain_db = lerpf(-29.0, -14.0, high_mtn) + rain * 2.0
+	_target_mountain_db = clampf(_target_mountain_db, SILENT_DB, -10.0)
+
+	# ------------------------------------------------------------------
+	# 3. Tropical rain: -60 dB dry -> -7 dB heavy tropical downpour
+	# ------------------------------------------------------------------
 	if rain <= 0.001:
 		_target_rain_db = SILENT_DB
 	else:
@@ -95,10 +165,12 @@ func update_ambience(camera_pos: Vector3, rain_intensity: float, night_factor: f
 		var rain_lin := lerpf(lin_dry, lin_wet, pow(rain, 0.85))
 		_target_rain_db = clampf(linear_to_db(maxf(rain_lin, 0.0001)), SILENT_DB, RAIN_MAX_DB)
 
-	# 3. Night coastal hum: warms gently as night_factor rises, subtly fuller near boulevard/hotel
+	# ------------------------------------------------------------------
+	# 4. Night coastal hum: warms gently with night_factor, softens on high peaks
+	# ------------------------------------------------------------------
 	var night_smooth := night * night * (3.0 - 2.0 * night)
-	var city_t := clampf((8.0 - camera_pos.x) / 18.0, 0.0, 1.0)
-	var night_db := lerpf(-36.0, -14.5, night_smooth) + city_t * 2.0 - rain * 2.5
+	var peak_soften := _smoothstep_range(70.0, 220.0, alt) * 10.5
+	var night_db := lerpf(-36.0, -14.0, night_smooth) - peak_soften - rain * 2.5
 	_target_night_db = clampf(night_db, SILENT_DB, -10.0)
 
 	if _audio_active and not _is_muted and _initialized:
@@ -124,12 +196,23 @@ func get_mix_state() -> Dictionary:
 		"ocean_target_db": snappedf(_target_ocean_db, 0.1),
 		"rain_target_db": snappedf(_target_rain_db, 0.1),
 		"night_target_db": snappedf(_target_night_db, 0.1),
+		"mountain_breeze_target_db": snappedf(_target_mountain_db, 0.1),
 		"ocean_db": snappedf(ocean_player.volume_db, 0.1) if ocean_player != null else SILENT_DB,
 		"rain_db": snappedf(rain_player.volume_db, 0.1) if rain_player != null else SILENT_DB,
 		"night_db": snappedf(night_player.volume_db, 0.1) if night_player != null else SILENT_DB,
+		"mountain_breeze_db": snappedf(mountain_breeze_player.volume_db, 0.1) if mountain_breeze_player != null else SILENT_DB,
 		"rain_intensity": snappedf(_last_rain_intensity, 0.01),
 		"night_factor": snappedf(_last_night_factor, 0.01),
+		"altitude_m": snappedf(_last_altitude, 0.1),
+		"coast_distance": snappedf(_last_coast_distance, 0.1),
 	}
+
+
+func _smoothstep_range(edge0: float, edge1: float, x: float) -> float:
+	if edge1 <= edge0:
+		return 1.0 if x >= edge1 else 0.0
+	var t := clampf((x - edge0) / (edge1 - edge0), 0.0, 1.0)
+	return t * t * (3.0 - 2.0 * t)
 
 
 func _setup_loop_player(node_name: String, stream_path: String, initial_db: float) -> AudioStreamPlayer:
@@ -196,7 +279,7 @@ func _compute_wav_frame_count(wav: AudioStreamWAV) -> int:
 func _start_players_safely() -> void:
 	if not _audio_active:
 		return
-	for player in [ocean_player, rain_player, night_player]:
+	for player in [ocean_player, rain_player, night_player, mountain_breeze_player]:
 		if player != null and player.stream != null and not player.playing:
 			player.play()
 

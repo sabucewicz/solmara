@@ -1,11 +1,14 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://world/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://tests/capture_harness.gd" id="2_harness"]
 [ext_resource type="Script" path="res://graphics/environment/environment_controller.gd" id="3_env"]
-[ext_resource type="PackedScene" path="res://world/street/avenida_del_sol.tscn" id="4_street"]
-[ext_resource type="PackedScene" path="res://ui/lookdev_hud.tscn" id="5_hud"]
-[ext_resource type="Script" path="res://audio/ambient_audio_controller.gd" id="6_audio"]
+[ext_resource type="Script" path="res://world/island/island_terrain.gd" id="4_terrain"]
+[ext_resource type="Script" path="res://world/island/road_network.gd" id="5_roads"]
+[ext_resource type="Script" path="res://world/island/world_populator.gd" id="6_populator"]
+[ext_resource type="PackedScene" path="res://world/street/avenida_del_sol.tscn" id="7_street"]
+[ext_resource type="PackedScene" path="res://ui/lookdev_hud.tscn" id="8_hud"]
+[ext_resource type="Script" path="res://audio/ambient_audio_controller.gd" id="9_audio"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -16,16 +19,25 @@ script = ExtResource("2_harness")
 [node name="EnvironmentController" type="Node3D" parent="."]
 script = ExtResource("3_env")
 
-[node name="AvenidaDelSol" parent="." instance=ExtResource("4_street")]
+[node name="IslandTerrain" type="Node3D" parent="."]
+script = ExtResource("4_terrain")
+
+[node name="RoadNetwork" type="Node3D" parent="."]
+script = ExtResource("5_roads")
+
+[node name="IslandPopulator" type="Node3D" parent="."]
+script = ExtResource("6_populator")
+
+[node name="AvenidaDelSol" parent="." instance=ExtResource("7_street")]
 
 [node name="ShowcaseCamera" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 1.75, 34.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 1.75, 31.2)
 current = true
 fov = 60.0
-near = 0.08
-far = 900.0
+near = 0.12
+far = 5500.0
 
 [node name="AmbientAudioController" type="Node" parent="."]
-script = ExtResource("6_audio")
+script = ExtResource("9_audio")
 
-[node name="LookdevHUD" parent="." instance=ExtResource("5_hud")]
+[node name="LookdevHUD" parent="." instance=ExtResource("8_hud")]

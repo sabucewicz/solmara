@@ -2,9 +2,10 @@ shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_back, specular_schlick_ggx;
 
 // Solmara — Coastal Tropical Ocean Shader (Godot 4.8 Forward+, Reverse-Z depth)
-// 5-wave analytic Gerstner swell tapering smoothly toward shallow shore (x < 34m),
-// dual-layer procedural micro-wave normal shimmer, Beer-Lambert depth absorption,
-// animated shoreline surf foam, wind crest foam, and physical Fresnel reflections.
+// 5-wave analytic Gerstner swell supporting 360-degree Isla Solmara island coastlines
+// (optional heightmap depth taper or radial bay taper + legacy +X shore taper),
+// silky distant horizon fade for 300m mountain overlooks, micro-wave shimmer,
+// Beer-Lambert turquoise depth absorption, lacy surf foam, and physical Fresnel.
 
 global uniform float solmara_wind;
 global uniform float solmara_rain;
@@ -12,6 +13,7 @@ global uniform float solmara_night;
 
 uniform sampler2D depth_texture : hint_depth_texture, repeat_disable, filter_nearest;
 uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_linear_mipmap;
+uniform sampler2D heightmap_tex : filter_linear, repeat_disable;
 
 uniform vec3 shallow_color : source_color = vec3(0.03, 0.66, 0.62);
 uniform vec3 mid_color : source_color = vec3(0.012, 0.30, 0.42);
@@ -23,6 +25,14 @@ uniform vec3 absorption_coeff = vec3(0.46, 0.135, 0.075);
 uniform float wave_height_scale : hint_range(0.0, 2.5) = 1.0;
 uniform float shore_taper_start = 18.0;
 uniform float shore_taper_end = 34.0;
+uniform bool use_island_radial_taper = false;
+uniform bool use_heightmap_taper = false;
+uniform float heightmap_world_size = 3600.0;
+uniform float heightmap_min_y = -28.0;
+uniform float heightmap_max_y = 320.0;
+uniform float ocean_y = -1.10;
+uniform float island_inner_radius = 1250.0;
+uniform float island_outer_radius = 1950.0;
 uniform float foam_depth : hint_range(0.1, 2.5) = 0.95;
 uniform float refraction_strength : hint_range(0.0, 0.06) = 0.020;
 uniform float base_roughness : hint_range(0.02, 0.25) = 0.055;
@@ -117,12 +127,28 @@ vec3 gerstner_wave(
 void vertex() {
 	vec3 world_base = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 
-	// Taper waves smoothly near shallow beach (x < 34.0) so swells never clip terrain
-	float shore_taper = smoothstep(shore_taper_start, shore_taper_end, world_base.x);
+	// Compute coastal wave tapering across all 360 degrees of Isla Solmara (or legacy Stage 2 +X shore)
+	float shore_taper = 1.0;
+	if (use_heightmap_taper) {
+		vec2 h_uv = (world_base.xz + vec2(heightmap_world_size * 0.5)) / max(heightmap_world_size, 1.0);
+		if (h_uv.x >= 0.0 && h_uv.x <= 1.0 && h_uv.y >= 0.0 && h_uv.y <= 1.0) {
+			float h_norm = textureLod(heightmap_tex, h_uv, 0.0).r;
+			float bed_y = mix(heightmap_min_y, heightmap_max_y, h_norm);
+			float water_col = max(0.0, ocean_y - bed_y);
+			shore_taper = smoothstep(0.35, 6.5, water_col);
+		}
+	} else if (use_island_radial_taper) {
+		float r_island = length(world_base.xz);
+		// Keep bays, lagoons & harbors calm (< 0.14m crest so low quays never clip), swell offshore
+		shore_taper = mix(0.14, 1.0, smoothstep(island_inner_radius, island_outer_radius, r_island));
+	} else {
+		shore_taper = smoothstep(shore_taper_start, shore_taper_end, world_base.x);
+	}
+
 	float wind = clamp(solmara_wind, 0.0, 1.2);
 	float rain = clamp(solmara_rain, 0.0, 1.0);
-	float amp_mult = mix(0.55, 1.38, clamp(wind + rain * 0.25, 0.0, 1.0)) * wave_height_scale;
-	amp_mult *= mix(0.10, 1.0, shore_taper);
+	float amp_mult = mix(0.52, 1.32, clamp(wind + rain * 0.25, 0.0, 1.0)) * wave_height_scale;
+	amp_mult *= mix(0.06, 1.0, shore_taper);
 	float spd_mult = mix(0.82, 1.28, wind);
 
 	vec3 T = vec3(1.0, 0.0, 0.0);
@@ -130,10 +156,11 @@ void vertex() {
 	float crest = 0.0;
 	vec3 disp = vec3(0.0);
 
-	// 5 non-harmonic shoreward Gerstner waves with natural directional spread
-	// (avoids uniform corduroy rows when viewed from high overview altitude)
-	float far_soften = 1.0 - 0.38 * smoothstep(85.0, 210.0, world_base.x);
-	float w_amp = amp_mult * far_soften;
+	// 5 non-harmonic Gerstner swells softened gracefully in distant horizon (> 220m from camera)
+	// so 6.4 km vistas from 318m mountains stay silky with zero vertex aliasing
+	float vert_cam_dist = length(world_base - CAMERA_POSITION_WORLD);
+	float horizon_soften = 1.0 - 0.68 * smoothstep(220.0, 1150.0, vert_cam_dist);
+	float w_amp = amp_mult * horizon_soften;
 	disp += gerstner_wave(world_base.xz, vec2(-0.92, 0.39), 26.0, 0.075 * w_amp, spd_mult, TIME, T, B, crest);
 	disp += gerstner_wave(world_base.xz, vec2(-0.80, -0.60), 15.8, 0.068 * w_amp, spd_mult, TIME, T, B, crest);
 	disp += gerstner_wave(world_base.xz, vec2(-0.98, 0.16), 9.4, 0.060 * w_amp, spd_mult, TIME, T, B, crest);
@@ -175,13 +202,13 @@ void fragment() {
 		micro_grad += vec2(rh0 - rhx, rh0 - rhz) * (4.5 * rain);
 	}
 
-	// Distance-based attenuation past ~30..115m so horizon stays silky & sparkling in overview
+	// Distance-based attenuation past ~30..180m so 6.4 km horizon stays silky from 300m mountains
 	float cam_dist = length(v_world_pos - CAMERA_POSITION_WORLD);
-	float dist_atten = 1.0 - smoothstep(28.0, 115.0, cam_dist);
+	float dist_atten = 1.0 - smoothstep(28.0, 180.0, cam_dist);
 	float normal_amp = micro_normal_strength * mix(0.85, 1.40, wind) * dist_atten;
 
-	// Also soften Gerstner macro-normal gently near distant horizon to prevent oversized dark bands
-	vec3 macro_n = normalize(mix(v_world_normal, vec3(0.0, 1.0, 0.0), smoothstep(65.0, 185.0, cam_dist) * 0.65));
+	// Soften Gerstner macro-normal smoothly toward distant horizon to prevent repetitive banding
+	vec3 macro_n = normalize(mix(v_world_normal, vec3(0.0, 1.0, 0.0), smoothstep(75.0, 340.0, cam_dist) * 0.72));
 	vec3 world_n = normalize(macro_n + vec3(micro_grad.x * normal_amp, 0.0, micro_grad.y * normal_amp));
 	vec3 view_n = normalize((VIEW_MATRIX * vec4(world_n, 0.0)).xyz);
 	NORMAL = view_n;
@@ -192,7 +219,7 @@ void fragment() {
 	float ray_dist = 36.0;
 	float vertical_depth = 20.0;
 
-	if (depth_raw > 0.00005) {
+	if (depth_raw > 0.000015) {
 		vec4 bed_view = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, depth_raw, 1.0);
 		if (abs(bed_view.w) > 0.00001) {
 			bed_view.xyz /= bed_view.w;
@@ -208,7 +235,7 @@ void fragment() {
 	vec2 ref_uv = clamp(SCREEN_UV + ref_offset, vec2(0.002), vec2(0.998));
 	float ref_depth_raw = texture(depth_texture, ref_uv).x;
 	bool valid_refract = true;
-	if (ref_depth_raw > 0.00005) {
+	if (ref_depth_raw > 0.000015) {
 		vec4 ref_view = INV_PROJECTION_MATRIX * vec4(ref_uv * 2.0 - 1.0, ref_depth_raw, 1.0);
 		if (abs(ref_view.w) > 0.00001) {
 			ref_view.xyz /= ref_view.w;

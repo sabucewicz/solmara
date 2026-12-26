@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
 Procedural Ambient Audio Generator for Solmara (Original / Solmara).
-Generates 3 rich, seamlessly looping 44.1 kHz 16-bit stereo WAV files in audio/sfx/:
-  1. ocean_waves_loop.wav   (12.0 s) — tropical Atlantic coastal surf & foam wash
-  2. tropical_rain_loop.wav (10.0 s) — stereo rain curtain + asphalt/palm-leaf droplets
+Generates 4 rich, seamlessly looping 44.1 kHz 16-bit stereo WAV files in audio/sfx/:
+  1. ocean_waves_loop.wav    (12.0 s) — tropical Atlantic coastal surf & foam wash
+  2. tropical_rain_loop.wav  (10.0 s) — stereo rain curtain + asphalt/palm-leaf droplets
   3. night_city_hum_loop.wav (12.0 s) — nocturnal coastal air, warm distant city hum & breeze
+  4. mountain_breeze_loop.wav (12.0 s) — Sierra de Oro ridge wind & tropical canopy rustle
 
 Uses pure Python standard library only (array, math, os, random, wave).
 """
@@ -550,6 +551,111 @@ def generate_night_city_hum(out_path: str) -> dict:
     return write_stereo_wav(out_path, loop_l, loop_r)
 
 
+def generate_mountain_breeze(out_path: str) -> dict:
+    """
+    12.0 s seamless stereo open-air tropical mountain ridge breeze (Sierra de Oro).
+    - Wide stereophonic slow mountain wind gusts sweeping across ridges
+    - Warm low-mid air pressure swell (90 Hz - 420 Hz)
+    - Soft rustling pine/tropical cloud-forest foliage shimmer (900 Hz - 3.6 kHz)
+    """
+    duration_s = 12.0
+    xfade_s = 2.0
+    warmup_s = 1.0
+
+    loop_frames = int(duration_s * SAMPLE_RATE)
+    xfade_frames = int(xfade_s * SAMPLE_RATE)
+    warmup_frames = int(warmup_s * SAMPLE_RATE)
+    total_frames = warmup_frames + loop_frames + xfade_frames
+
+    pink_l = PinkNoise(11213)
+    pink_r = PinkNoise(12347)
+    pink_c = PinkNoise(13451)
+
+    air_lp_l1, air_lp_l2 = OnePoleLP(), OnePoleLP()
+    air_lp_r1, air_lp_r2 = OnePoleLP(), OnePoleLP()
+    air_hp_l, air_hp_r = OnePoleHP(), OnePoleHP()
+
+    gust_lp_l, gust_lp_r = OnePoleLP(), OnePoleLP()
+    gust_hp_l, gust_hp_r = OnePoleHP(), OnePoleHP()
+
+    leaf_lp_l, leaf_lp_r = OnePoleLP(), OnePoleLP()
+    leaf_hp_l, leaf_hp_r = OnePoleHP(), OnePoleHP()
+
+    dc_l, dc_r = OnePoleHP(), OnePoleHP()
+
+    raw_l: list[float] = []
+    raw_r: list[float] = []
+    raw_l_append = raw_l.append
+    raw_r_append = raw_r.append
+
+    inv_sr = 1.0 / SAMPLE_RATE
+    # Exact integer cycles over 12s for seamless looping
+    w1 = TWO_PI * (1.0 / duration_s)
+    w2 = TWO_PI * (2.0 / duration_s)
+    w3 = TWO_PI * (3.0 / duration_s)
+
+    for idx in range(total_frames):
+        t = (idx - warmup_frames) * inv_sr
+        pl = pink_l.next()
+        pr = pink_r.next()
+        pc = pink_c.next()
+
+        src_l = 0.76 * pl + 0.24 * pc
+        src_r = 0.76 * pr + 0.24 * pc
+
+        # Sweeping ridge gusts (phase-offset L/R for spatial movement across mountain ridge)
+        gust_l = (
+            0.52
+            + 0.28 * math.sin(w1 * t + 0.2)
+            + 0.14 * math.sin(w2 * t + 1.1)
+            + 0.06 * math.sin(w3 * t + 2.4)
+        )
+        gust_r = (
+            0.52
+            + 0.28 * math.sin(w1 * t + 1.35)
+            + 0.14 * math.sin(w2 * t + 2.5)
+            + 0.06 * math.sin(w3 * t + 0.7)
+        )
+
+        # 1) Open-air low mountain pressure bed (75 Hz - 340 Hz)
+        air_cut_l = 180.0 + 180.0 * gust_l
+        air_cut_r = 180.0 + 180.0 * gust_r
+        air_l = air_hp_l.process(air_lp_l2.process(air_lp_l1.process(src_l, air_cut_l), air_cut_l), 72.0)
+        air_r = air_hp_r.process(air_lp_r2.process(air_lp_r1.process(src_r, air_cut_r), air_cut_r), 72.0)
+
+        # 2) Silky mid-band ridge wind breath (320 Hz -> 1450 Hz)
+        mid_cut_l = 480.0 + 960.0 * (gust_l ** 1.2)
+        mid_cut_r = 480.0 + 960.0 * (gust_r ** 1.2)
+        mid_l = gust_hp_l.process(gust_lp_l.process(src_l, mid_cut_l), 280.0)
+        mid_r = gust_hp_r.process(gust_lp_r.process(src_r, mid_cut_r), 280.0)
+
+        # 3) High canopy rustle shimmer (1.2 kHz - 4.2 kHz)
+        leaf_l = leaf_lp_l.process(leaf_hp_l.process(pl, 1200.0), 4200.0)
+        leaf_r = leaf_lp_r.process(leaf_hp_r.process(pr, 1200.0), 4200.0)
+
+        out_l = (
+            air_l * (0.70 + 0.55 * gust_l)
+            + mid_l * (0.35 + 0.65 * gust_l)
+            + leaf_l * (0.06 + 0.24 * (gust_l ** 1.6))
+        )
+        out_r = (
+            air_r * (0.70 + 0.55 * gust_r)
+            + mid_r * (0.35 + 0.65 * gust_r)
+            + leaf_r * (0.06 + 0.24 * (gust_r ** 1.6))
+        )
+
+        out_l = soft_limit(dc_l.process(out_l, 32.0) * 1.05)
+        out_r = soft_limit(dc_r.process(out_r, 32.0) * 1.05)
+
+        if idx >= warmup_frames:
+            raw_l_append(out_l)
+            raw_r_append(out_r)
+
+    loop_l, loop_r = equal_power_loop_stitch(raw_l, raw_r, loop_frames, xfade_frames)
+    loop_l, loop_r = remove_dc_and_normalize(loop_l, loop_r, target_peak=0.52)
+    return write_stereo_wav(out_path, loop_l, loop_r)
+
+
 def main() -> None:
     script_dir = os.path.dirname(os.path.abspath(__file__))
     sfx_dir = os.path.join(script_dir, "sfx")
@@ -559,6 +665,7 @@ def main() -> None:
         ("ocean_waves_loop.wav", generate_ocean_waves),
         ("tropical_rain_loop.wav", generate_tropical_rain),
         ("night_city_hum_loop.wav", generate_night_city_hum),
+        ("mountain_breeze_loop.wav", generate_mountain_breeze),
     ]
 
     print("Generating Solmara procedural stereo ambient loops (44.1 kHz, 16-bit PCM)...")

@@ -2,15 +2,19 @@
 
 Oryginalna gra 3D z otwartym światem (widok TPP, klimat tropikalnego neo-noir) budowana w silniku **Godot 4.8-stable (Forward+ / Vulkan 1.4)**.
 
-> **Status:** Etap 2 ukończony — wzorcowa ulica nadmorska *Avenida del Sol* (finalne oświetlenie, materiały PBR, mokry asfalt z odbiciami, ocean Gerstnera, cykl dnia i nocy, wolumetryczna mgła, deszcz, presety grafiki Niskie/Wysokie/Ultra).
+> **Status:** Etap 3 ukończony — pełna tropikalna wyspa **Isla Solmara (3,6 km × 3,6 km)** z metropolią (Distrito Central + wzorcowa *Avenida del Sol*), portem kontenerowym *Puerto Calma*, górską wioską *Pueblo Vista*, wioską rybacką na palach *Aldea Palmar*, laguną *Cala Esmeralda*, klifem z latarnią *Punta Faro*, masywem *Sierra de Oro* (318 m n.p.m.), **25,8 km sieci dróg** z mostem łukowym oraz interaktywną mapą wyspy (`M`) z teleportacją.
 
 <p align="center">
-  <img src="screenshots/stage2/sunset_high_sdfgi.png" alt="Solmara - Zachód słońca na Avenida del Sol" width="49%" />
-  <img src="screenshots/stage2/rain_night_high_sdfgi.png" alt="Solmara - Tropikalny deszcz nocą" width="49%" />
+  <img src="screenshots/island/island_aerial_high_sdfgi.png" alt="Isla Solmara - Panorama wyspy 3.6 x 3.6 km" width="49%" />
+  <img src="screenshots/island/downtown_sunset_high_sdfgi.png" alt="Solmara - Distrito Central i Plaza de la Palma" width="49%" />
 </p>
 <p align="center">
-  <img src="screenshots/stage2/night_high_sdfgi.png" alt="Solmara - Neonowa noc" width="49%" />
-  <img src="screenshots/stage2/beach_sunset_high_sdfgi.png" alt="Solmara - Paseo Coral i Playa Solmara" width="49%" />
+  <img src="screenshots/island/puerto_calma_high_sdfgi.png" alt="Solmara - Port kontenerowy Puerto Calma nocą" width="49%" />
+  <img src="screenshots/island/punta_faro_high_sdfgi.png" alt="Solmara - Latarnia morska Punta Faro" width="49%" />
+</p>
+<p align="center">
+  <img src="screenshots/stage2/sunset_high_sdfgi.png" alt="Solmara - Zachód słońca na Avenida del Sol" width="49%" />
+  <img src="screenshots/island/map_overlay_high_sdfgi.png" alt="Isla Solmara - Interaktywna mapa wyspy" width="49%" />
 </p>
 
 ## Szybkie uruchomienie po `git clone` (Windows)
@@ -29,29 +33,36 @@ cd C:\sciezka\do\solmara
 .\.tools\godot\Godot_v4.8-stable_win64.exe --path "." --fullscreen --resolution 1920x1080
 ```
 
-## Sterowanie (Etap 2 — *Avenida del Sol*)
+## Sterowanie (Etap 3 — *Isla Solmara*)
 
 | Klawisz / Akcja | Funkcja |
 | :--- | :--- |
+| **M** | Otwórz / zamknij **interaktywną mapę wyspy** (kliknij pinezkę lub punkt = teleportacja) |
 | **Klik / PPM** | Przechwyć / zwolnij kamerę |
-| **WASD + E/Q + Shift** | Swobodne zwiedzanie ulicy (Shift = przyspieszenie) |
+| **WASD + E/Q + Shift** | Swobodne zwiedzanie wyspy (Shift = przyspieszenie) |
+| **Kółko myszy** | Płynna regulacja prędkości lotu (`6 – 220 m/s`) |
+| **Tab** | Przełącz 13 predefiniowanych ujęć wyspy (miasto, wioski, góry, port, latarnia, panorama) |
 | **1 / 2 / 3** | Ustawienia grafiki: **Niskie / Wysokie / Ultra** |
 | **F1 / F2** | Zachód słońca / Neonowa noc |
 | **F3** | Przełącz tropikalny deszcz i mokry asfalt |
 | **F4** | Włącz / zatrzymaj płynny cykl dnia i nocy |
 | **F5** | Przełącz GI: **SDFGI ↔ VoxelGI** |
-| **Tab** | Przełącz 6 predefiniowanych ujęć kamery |
-| **H** | Ukryj / pokaż HUD (FPS, VRAM, presety) |
+| **H** | Ukryj / pokaż HUD (FPS, VRAM, region, wysokość, presety) |
 | **F12** | Zapisz zrzut ekranu do `screenshots/manual/` |
-| **ESC** | Zwolnij mysz / wyjdź z gry |
+| **ESC** | Zamknij mapę / zwolnij mysz / wyjdź z gry |
 
-## Wydajność 1080p (NVIDIA GeForce RTX 3060 Laptop 6 GB, Vulkan 1.4)
+## Wydajność 1080p — pełna wyspa 3,6×3,6 km (RTX 3060 Laptop 6 GB, Vulkan 1.4, Wysokie + SDFGI)
 
-| Preset | Zachód słońca | Noc | Deszcz nocą | VRAM (Godot) |
-| :--- | :---: | :---: | :---: | :---: |
-| **Niskie** | 130,0 FPS | 143,6 FPS | 131,0 FPS | 1,83 GB |
-| **Wysokie (SDFGI)** *(domyślny)* | **76,0 FPS** | **75,4 FPS** | **69,8 FPS** | **2,28 GB** |
-| **Ultra (SDFGI + MSAA 2x + SSIL)** | 49,2 FPS | 47,7 FPS | 45,9 FPS | 2,65 GB |
+| Lokalizacja | Średni FPS (1080p) | VRAM (Godot / BC7) |
+| :--- | :---: | :---: |
+| **Avenida del Sol (zachód)** | **69,2 FPS** | 1,94 GB |
+| **Distrito Central (wieżowce)** | **87,4 FPS** | 1,94 GB |
+| **Puerto Calma (port nocą)** | **100,5 FPS** | 1,94 GB |
+| **Pueblo Vista (górska wioska)** | **100,4 FPS** | 1,94 GB |
+| **Aldea Palmar (wioska na palach)** | **91,4 FPS** | 1,94 GB |
+| **Mirador del Sol (panorama 148 m)** | **108,5 FPS** | 1,94 GB |
+| **Punta Faro (latarnia nocą)** | **66,7 FPS** | 1,94 GB |
+| **Isla Solmara (panorama z lotu ptaka)** | **137,9 FPS** | 1,94 GB |
 
 ## Licencje i źródła assetów
 

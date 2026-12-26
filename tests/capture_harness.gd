@@ -63,7 +63,7 @@ func _run_harness() -> void:
 
 	if not _shots.is_empty():
 		for shot_name in _shots:
-			var show_hud := _keep_hud or (shot_name == "night_hud")
+			var show_hud := _keep_hud or (shot_name == "night_hud") or (shot_name == "map_overlay")
 			if main.has_method("set_hud_visible"):
 				main.call("set_hud_visible", show_hud)
 			if main.has_method("configure_shot"):

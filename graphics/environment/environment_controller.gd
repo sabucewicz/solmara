@@ -330,6 +330,16 @@ func _setup_world_environment() -> void:
 	_env.ssil_intensity = 0.85
 	_env.ssil_normal_rejection = 1.0
 
+	# Distant Open-World Aerial Atmospheric Fog (3.6 km mountain & town vista depth)
+	_env.fog_enabled = true
+	_env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+	_env.fog_light_color = Color(0.95, 0.52, 0.36)
+	_env.fog_light_energy = 1.0
+	_env.fog_sun_scatter = 0.26
+	_env.fog_density = 0.00038
+	_env.fog_aerial_perspective = 0.72
+	_env.fog_sky_affect = 0.45
+
 	# Volumetric Coastal Fog
 	_env.volumetric_fog_enabled = true
 	_env.volumetric_fog_density = 0.0045
@@ -338,7 +348,7 @@ func _setup_world_environment() -> void:
 	_env.volumetric_fog_emission_energy = 0.14
 	_env.volumetric_fog_gi_inject = 1.0
 	_env.volumetric_fog_anisotropy = 0.62
-	_env.volumetric_fog_length = 180.0
+	_env.volumetric_fog_length = 280.0
 	_env.volumetric_fog_detail_spread = 1.5
 	_env.volumetric_fog_ambient_inject = 0.35
 	_env.volumetric_fog_sky_affect = 0.26
@@ -383,12 +393,12 @@ func _setup_lights() -> void:
 	sun_light.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_AND_SKY
 	sun_light.shadow_enabled = true
 	sun_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	sun_light.directional_shadow_max_distance = 180.0
+	sun_light.directional_shadow_max_distance = 240.0
 	sun_light.directional_shadow_blend_splits = true
 	sun_light.directional_shadow_fade_start = 0.82
-	sun_light.directional_shadow_split_1 = 0.08
-	sun_light.directional_shadow_split_2 = 0.22
-	sun_light.directional_shadow_split_3 = 0.50
+	sun_light.directional_shadow_split_1 = 0.06
+	sun_light.directional_shadow_split_2 = 0.18
+	sun_light.directional_shadow_split_3 = 0.44
 	sun_light.shadow_bias = 0.04
 	sun_light.shadow_normal_bias = 1.35
 	sun_light.shadow_blur = 1.25
@@ -405,9 +415,12 @@ func _setup_lights() -> void:
 	moon_light.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_AND_SKY
 	moon_light.shadow_enabled = false
 	moon_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	moon_light.directional_shadow_max_distance = 140.0
+	moon_light.directional_shadow_max_distance = 180.0
 	moon_light.directional_shadow_blend_splits = true
 	moon_light.directional_shadow_fade_start = 0.80
+	moon_light.directional_shadow_split_1 = 0.07
+	moon_light.directional_shadow_split_2 = 0.20
+	moon_light.directional_shadow_split_3 = 0.48
 	moon_light.shadow_bias = 0.05
 	moon_light.shadow_normal_bias = 1.5
 	moon_light.shadow_blur = 2.0
@@ -561,13 +574,29 @@ func _update_rain_rig_position() -> void:
 			cam_pos.z + fwd_xz.z * 7.5
 		)
 	if _splash_particles != null:
-		# Keep micro-splashes anchored right at street / promenade surface level
+		# Snap micro-splashes to road/terrain elevation directly ahead of viewer across 318m island;
+		# automatically suppress ground splashes when flying high above terrain
+		var splash_xz := Vector3(cam_pos.x + fwd_xz.x * 7.0, cam_pos.y, cam_pos.z + fwd_xz.z * 7.0)
 		var ground_y := 0.05
-		_splash_particles.global_position = Vector3(
-			cam_pos.x + fwd_xz.x * 7.0,
-			ground_y,
-			cam_pos.z + fwd_xz.z * 7.0
-		)
+		var show_splash := _current_rain > 0.03
+		if show_splash:
+			var w3d := get_world_3d()
+			if w3d != null and w3d.direct_space_state != null:
+				var query := PhysicsRayQueryParameters3D.create(
+					Vector3(splash_xz.x, cam_pos.y + 4.0, splash_xz.z),
+					Vector3(splash_xz.x, cam_pos.y - 26.0, splash_xz.z)
+				)
+				var hit := w3d.direct_space_state.intersect_ray(query)
+				if not hit.is_empty():
+					ground_y = (hit["position"] as Vector3).y + 0.04
+				elif cam_pos.y > 18.0:
+					show_splash = false
+				else:
+					ground_y = maxf(-1.05, cam_pos.y - 1.75)
+			elif cam_pos.y > 18.0:
+				show_splash = false
+		_splash_particles.emitting = show_splash
+		_splash_particles.global_position = Vector3(splash_xz.x, ground_y, splash_xz.z)
 
 
 func _compute_sun_direction(hours: float) -> Vector3:
@@ -683,7 +712,23 @@ func _apply_atmosphere(_immediate: bool) -> void:
 		target_exposure *= lerpf(1.0, 0.97, rain)
 		_env.tonemap_exposure = target_exposure
 
-		# Volumetric Coastal Fog (luminous golden sunset haze -> glowing neo-noir lamp halos at night & rain)
+		# Distant Open-World Aerial Atmospheric Fog (3.6 km mountain silhouettes & coastal horizon)
+		var aerial_day := Color(0.62, 0.78, 0.90)
+		var aerial_sunset := Color(0.95, 0.52, 0.36)
+		var aerial_night := Color(0.045, 0.085, 0.175)
+		var aerial_col := aerial_night.lerp(aerial_day, day_w).lerp(aerial_sunset, clampf(sunset_w * 1.12, 0.0, 1.0))
+		var aerial_storm := Color(0.055, 0.085, 0.135).lerp(Color(0.32, 0.38, 0.44), day_w * 0.75)
+		_env.fog_light_color = aerial_col.lerp(aerial_storm, rain * 0.78)
+		_env.fog_light_energy = lerpf(1.0, 0.52, deep_night_w) * lerpf(1.0, 0.85, rain)
+		_env.fog_sun_scatter = lerpf(0.26, 0.0, maxf(deep_night_w, rain * 0.85))
+		var clear_aerial_density := lerpf(0.00018, 0.00022, sunset_w)
+		clear_aerial_density = lerpf(clear_aerial_density, 0.00038, deep_night_w)
+		_env.fog_density = lerpf(clear_aerial_density, 0.00125, rain)
+		_env.fog_aerial_perspective = lerpf(0.72, 0.48, rain)
+		_env.fog_sky_affect = lerpf(0.45, 0.65, rain)
+
+		# Volumetric Coastal Fog (scaled cleanly for 280-340m open-world distance:
+		# luminous golden shafts & glowing night lamp halos without washing out 300m mountains!)
 		var fog_col_day := Color(0.76, 0.86, 0.93)
 		var fog_col_sunset := Color(0.92, 0.46, 0.24)
 		var fog_col_night := Color(0.075, 0.13, 0.25)
@@ -691,17 +736,17 @@ func _apply_atmosphere(_immediate: bool) -> void:
 		var fog_col_storm := Color(0.055, 0.085, 0.145).lerp(Color(0.28, 0.33, 0.40), day_w * 0.75)
 		_env.volumetric_fog_albedo = fog_col.lerp(fog_col_storm, rain * 0.78)
 
-		var fog_emit_sunset := Color(0.22, 0.075, 0.035)
-		var fog_emit_night := Color(0.015, 0.025, 0.055)
+		var fog_emit_sunset := Color(0.18, 0.06, 0.03)
+		var fog_emit_night := Color(0.012, 0.022, 0.048)
 		_env.volumetric_fog_emission = fog_emit_night.lerp(fog_emit_sunset, sunset_w * (1.0 - rain * 0.78))
-		_env.volumetric_fog_emission_energy = lerpf(0.05, 0.12, rain)
+		_env.volumetric_fog_emission_energy = lerpf(0.04, 0.10, rain)
 
-		var clear_fog_density := lerpf(0.0022, 0.0032, sunset_w)
-		clear_fog_density = lerpf(clear_fog_density, 0.0068, deep_night_w)
-		_env.volumetric_fog_density = lerpf(clear_fog_density, 0.0185, rain)
-		_env.volumetric_fog_anisotropy = lerpf(0.66, 0.68, maxf(deep_night_w, rain))
-		_env.volumetric_fog_gi_inject = lerpf(0.95, 1.32, clampf(night_w * 0.75 + rain * 0.40, 0.0, 1.0))
-		_env.volumetric_fog_sky_affect = lerpf(lerpf(0.08, 0.10, sunset_w), 0.36, rain)
+		var clear_fog_density := lerpf(0.00075, 0.00115, sunset_w)
+		clear_fog_density = lerpf(clear_fog_density, 0.0028, deep_night_w)
+		_env.volumetric_fog_density = lerpf(clear_fog_density, 0.0082, rain)
+		_env.volumetric_fog_anisotropy = lerpf(0.66, 0.70, maxf(deep_night_w, rain))
+		_env.volumetric_fog_gi_inject = lerpf(1.0, 1.45, clampf(night_w * 0.75 + rain * 0.40, 0.0, 1.0))
+		_env.volumetric_fog_sky_affect = lerpf(lerpf(0.04, 0.06, sunset_w), 0.28, rain)
 
 		# Silky Bloom / Glow scaling
 		_env.glow_intensity = lerpf(0.26, 0.35, sunset_w)
